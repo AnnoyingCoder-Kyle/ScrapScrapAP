@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using BepInEx.Configuration;
 
 using ScrapScrapAP.Archipelago;
+using ScrapScrapAP.Data;
 
 namespace ScrapScrapAP.Patches;
 
@@ -63,14 +64,15 @@ private static void Postfix(
     string upgradeId = StatUpgrades.Config.Stats[__2].Id;
     int purchasedLevel = StatUpgrades.LevelOf(__1, __2);
 
-    if (upgradeId == "damage" && purchasedLevel == 1)
+    if (UpgradeCatalog.ById.TryGetValue(upgradeId, out var upgrade))
 {
-  if (!APSaveState.IsActive)
-{
-    return;
-}
+    if (purchasedLevel > 0 &&
+        purchasedLevel <= upgrade.LocationIds.Length)
+    {
+        long locationId = upgrade.LocationIds[purchasedLevel - 1];
 
-    APClient.SendLocation(527985002);
+        APClient.SendLocation(locationId);
+    }
 }
 
     Plugin.ModLog.LogInfo(

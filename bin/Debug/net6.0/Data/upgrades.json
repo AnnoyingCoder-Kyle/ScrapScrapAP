@@ -1,0 +1,501 @@
+[
+    {
+        "id": "damage",
+        "name": "Damage",
+        "max_level": 5,
+        "item_id": 527984100,
+        "location_ids": [
+            527986001,
+            527986002,
+            527986003,
+            527986004,
+            527986005
+        ]
+    },
+    {
+        "id": "attack",
+        "name": "Attack",
+        "max_level": 3,
+        "item_id": 527984101,
+        "location_ids": [
+            527986101,
+            527986102,
+            527986103
+        ]
+    },
+    {
+        "id": "speed",
+        "name": "Speed",
+        "max_level": 3,
+        "item_id": 527984102,
+        "location_ids": [
+            527986201,
+            527986202,
+            527986203
+        ]
+    },
+    {
+        "id": "stamina",
+        "name": "Stamina",
+        "max_level": 9,
+        "item_id": 527984103,
+        "location_ids": [
+            527986301,
+            527986302,
+            527986303,
+            527986304,
+            527986305,
+            527986306,
+            527986307,
+            527986308,
+            527986309
+        ]
+    },
+    {
+        "id": "battery",
+        "name": "Battery",
+        "max_level": 12,
+        "item_id": 527984104,
+        "location_ids": [
+            527986401,
+            527986402,
+            527986403,
+            527986404,
+            527986405,
+            527986406,
+            527986407,
+            527986408,
+            527986409,
+            527986410,
+            527986411,
+            527986412
+        ]
+    },
+    {
+        "id": "scrap",
+        "name": "Scrap",
+        "max_level": 10,
+        "item_id": 527984105,
+        "location_ids": [
+            527986501,
+            527986502,
+            527986503,
+            527986504,
+            527986505,
+            527986506,
+            527986507,
+            527986508,
+            527986509,
+            527986510
+        ]
+    },
+    {
+        "id": "cube",
+        "name": "Cube",
+        "max_level": 10,
+        "item_id": 527984106,
+        "location_ids": [
+            527986601,
+            527986602,
+            527986603,
+            527986604,
+            527986605,
+            527986606,
+            527986607,
+            527986608,
+            527986609,
+            527986610
+        ]
+    },
+    {
+        "id": "chain",
+        "name": "Chain",
+        "max_level": 6,
+        "item_id": 527984107,
+        "location_ids": [
+            527986701,
+            527986702,
+            527986703,
+            527986704,
+            527986705,
+            527986706
+        ]
+    },
+    {
+        "id": "auto_collect",
+        "name": "Auto Collect",
+        "max_level": 1,
+        "item_id": 527984108,
+        "location_ids": [
+            527986801
+        ]
+    },
+    {
+        "id": "compact",
+        "name": "Compact",
+        "max_level": 1,
+        "item_id": 527984109,
+        "location_ids": [
+            527986901
+        ]
+    },
+    {
+        "id": "compact_cooldown",
+        "name": "Compact Cooldown",
+        "max_level": 3,
+        "item_id": 527984110,
+        "location_ids": [
+            527987001,
+            527987002,
+            527987003
+        ]
+    },
+    {
+        "id": "compact_battery",
+        "name": "Compact Battery",
+        "max_level": 1,
+        "item_id": 527984111,
+        "location_ids": [
+            527987101
+        ]
+    },
+    {
+        "id": "boost_jump",
+        "name": "Boost Jump",
+        "max_level": 3,
+        "item_id": 527984112,
+        "location_ids": [
+            527987201,
+            527987202,
+            527987203
+        ]
+    },
+    {
+        "id": "boost_jump_cooldown",
+        "name": "Boost Jump Cooldown",
+        "max_level": 2,
+        "item_id": 527984113,
+        "location_ids": [
+            527987301,
+            527987302
+        ]
+    },
+    {
+        "id": "energy_blast",
+        "name": "Energy Blast",
+        "max_level": 1,
+        "item_id": 527984114,
+        "location_ids": [
+            527987401
+        ]
+    },
+    {
+        "id": "blast_cooldown",
+        "name": "Blast Cooldown",
+        "max_level": 3,
+        "item_id": 527984115,
+        "location_ids": [
+            527987501,
+            527987502,
+            527987503
+        ]
+    },
+    {
+        "id": "blast_radius",
+        "name": "Blast Radius",
+        "max_level": 1,
+        "item_id": 527984116,
+        "location_ids": [
+            527987601
+        ]
+    },
+    {
+        "id": "cluster_blast",
+        "name": "Cluster Blast",
+        "max_level": 1,
+        "item_id": 527984117,
+        "location_ids": [
+            527987701
+        ]
+    },
+    {
+        "id": "black_hole",
+        "name": "Black Hole",
+        "max_level": 1,
+        "item_id": 527984118,
+        "location_ids": [
+            527987801
+        ]
+    },
+    {
+        "id": "ground_pound",
+        "name": "Ground Pound",
+        "max_level": 1,
+        "item_id": 527984119,
+        "location_ids": [
+            527987901
+        ]
+    },
+    {
+        "id": "shockwave_swing",
+        "name": "Shockwave Swing",
+        "max_level": 1,
+        "item_id": 527984120,
+        "location_ids": [
+            527988001
+        ]
+    },
+    {
+        "id": "scanner",
+        "name": "Scanner",
+        "max_level": 3,
+        "item_id": 527984121,
+        "location_ids": [
+            527988101,
+            527988102,
+            527988103
+        ]
+    },
+    {
+        "id": "scrap_bot",
+        "name": "Scrap Bot",
+        "max_level": 5,
+        "item_id": 527984122,
+        "location_ids": [
+            527988201,
+            527988202,
+            527988203,
+            527988204,
+            527988205
+        ]
+    },
+    {
+        "id": "bot_knuckles",
+        "name": "Bot Knuckles",
+        "max_level": 4,
+        "item_id": 527984123,
+        "location_ids": [
+            527988301,
+            527988302,
+            527988303,
+            527988304
+        ]
+    },
+    {
+        "id": "scrap_bot_plus",
+        "name": "Scrap Bot Plus",
+        "max_level": 3,
+        "item_id": 527984124,
+        "location_ids": [
+            527988401,
+            527988402,
+            527988403
+        ]
+    },
+    {
+        "id": "transport_bot",
+        "name": "Transport Bot",
+        "max_level": 5,
+        "item_id": 527984125,
+        "location_ids": [
+            527988501,
+            527988502,
+            527988503,
+            527988504,
+            527988505
+        ]
+    },
+    {
+        "id": "transport_plus",
+        "name": "Transport Plus",
+        "max_level": 3,
+        "item_id": 527984126,
+        "location_ids": [
+            527988601,
+            527988602,
+            527988603
+        ]
+    },
+    {
+        "id": "compact_bot",
+        "name": "Compact Bot",
+        "max_level": 5,
+        "item_id": 527984127,
+        "location_ids": [
+            527988701,
+            527988702,
+            527988703,
+            527988704,
+            527988705
+        ]
+    },
+    {
+        "id": "compact_bot_plus",
+        "name": "Compact Bot Plus",
+        "max_level": 3,
+        "item_id": 527984128,
+        "location_ids": [
+            527988801,
+            527988802,
+            527988803
+        ]
+    },
+    {
+        "id": "power_bot",
+        "name": "Power Bot",
+        "max_level": 3,
+        "item_id": 527984129,
+        "location_ids": [
+            527988901,
+            527988902,
+            527988903
+        ]
+    },
+    {
+        "id": "power_plus",
+        "name": "Power Plus",
+        "max_level": 3,
+        "item_id": 527984130,
+        "location_ids": [
+            527989001,
+            527989002,
+            527989003
+        ]
+    },
+    {
+        "id": "robot_speed",
+        "name": "Robot Speed",
+        "max_level": 3,
+        "item_id": 527984131,
+        "location_ids": [
+            527989101,
+            527989102,
+            527989103
+        ]
+    },
+    {
+        "id": "robot_battery",
+        "name": "Robot Battery",
+        "max_level": 4,
+        "item_id": 527984132,
+        "location_ids": [
+            527989201,
+            527989202,
+            527989203,
+            527989204
+        ]
+    },
+    {
+        "id": "warp_home",
+        "name": "Warp Home",
+        "max_level": 1,
+        "item_id": 527984133,
+        "location_ids": [
+            527989301
+        ]
+    },
+    {
+        "id": "press_batch",
+        "name": "Press Batch",
+        "max_level": 4,
+        "item_id": 527984134,
+        "location_ids": [
+            527989401,
+            527989402,
+            527989403,
+            527989404
+        ]
+    },
+    {
+        "id": "press_instant",
+        "name": "Press Instant",
+        "max_level": 1,
+        "item_id": 527984135,
+        "location_ids": [
+            527989501
+        ]
+    },
+    {
+        "id": "magnet",
+        "name": "Magnet",
+        "max_level": 1,
+        "item_id": 527984136,
+        "location_ids": [
+            527989601
+        ]
+    },
+    {
+        "id": "magnet_strength",
+        "name": "Magnet Strength",
+        "max_level": 2,
+        "item_id": 527984137,
+        "location_ids": [
+            527989701,
+            527989702
+        ]
+    },
+    {
+        "id": "magnet_cooldown",
+        "name": "Magnet Cooldown",
+        "max_level": 2,
+        "item_id": 527984138,
+        "location_ids": [
+            527989801,
+            527989802
+        ]
+    },
+    {
+        "id": "auto_magnet",
+        "name": "Auto Magnet",
+        "max_level": 1,
+        "item_id": 527984139,
+        "location_ids": [
+            527989901
+        ]
+    },
+    {
+        "id": "auto_crane",
+        "name": "Auto Crane",
+        "max_level": 1,
+        "item_id": 527984140,
+        "location_ids": [
+            527990001
+        ]
+    },
+    {
+        "id": "mega_magnet",
+        "name": "Mega Magnet",
+        "max_level": 1,
+        "item_id": 527984141,
+        "location_ids": [
+            527990101
+        ]
+    },
+    {
+        "id": "mega_black_hole",
+        "name": "Mega Black Hole",
+        "max_level": 1,
+        "item_id": 527984142,
+        "location_ids": [
+            527990201
+        ]
+    },
+    {
+        "id": "mega_compact",
+        "name": "Mega Compact",
+        "max_level": 1,
+        "item_id": 527984143,
+        "location_ids": [
+            527990301
+        ]
+    },
+    {
+        "id": "mega_robot_battery",
+        "name": "Mega Robot Battery",
+        "max_level": 1,
+        "item_id": 527984144,
+        "location_ids": [
+            527990401
+        ]
+    }
+]

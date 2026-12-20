@@ -4,6 +4,7 @@ using Archipelago.MultiClient.Net.Enums;
 using Archipelago.MultiClient.Net.Helpers;
 
 namespace ScrapScrapAP.Archipelago;
+using ScrapScrapAP.Data;
 
 internal static class APClient
 {
@@ -60,28 +61,32 @@ internal static class APClient
         $"Location ID: {item.LocationId}"
     );
 
-    if (item.ItemId == 527984000 &&
-    item.ItemGame == "SCRAPSCRAP")
+    if (item.ItemGame == "SCRAPSCRAP" &&
+    UpgradeCatalog.ByItemId.TryGetValue(item.ItemId, out var upgrade))
 {
-    int damagePermissions = 0;
+    int permissions = 0;
 
     foreach (var receivedItem in helper.AllItemsReceived)
     {
-        if (receivedItem.ItemId == 527984000 &&
-            receivedItem.ItemGame == "SCRAPSCRAP")
+        if (receivedItem.ItemGame == "SCRAPSCRAP" &&
+            receivedItem.ItemId == upgrade.ItemId)
         {
-            damagePermissions++;
+            permissions++;
         }
     }
 
-    UpgradePermissions.SetAllowedLevel(
-        "damage", damagePermissions
-    );
+    UpgradePermissions.SetAllowedLevel(upgrade.Id, permissions);
 }
 }
 internal static void SendLocation(long locationId)
 {
     var session = Session;
+
+    // Ignore locations that are not enabled in this seed.
+if (!session.Locations.AllLocations.Contains(locationId))
+{
+    return;
+}
 
 if (session.Locations.AllLocationsChecked.Contains(locationId))
 {

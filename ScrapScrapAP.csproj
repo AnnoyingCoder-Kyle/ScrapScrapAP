@@ -38,6 +38,10 @@
       <Private>false</Private>
     </Reference>
 
+    <None Update="Data\upgrades.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+
   </ItemGroup>
 
   <ItemGroup>

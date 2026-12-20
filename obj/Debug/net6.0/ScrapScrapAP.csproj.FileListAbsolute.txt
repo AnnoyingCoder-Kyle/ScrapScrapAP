@@ -13,3 +13,5 @@ D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\ref\ScrapS
 D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\bin\Debug\net6.0\Archipelago.MultiClient.Net.dll
 D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\bin\Debug\net6.0\Newtonsoft.Json.dll
 D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\ScrapScr.7E152C29.Up2Date
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\ScrapScrapAP.sourcelink.json
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\bin\Debug\net6.0\Data\upgrades.json

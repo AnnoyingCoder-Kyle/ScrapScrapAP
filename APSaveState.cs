@@ -1,6 +1,7 @@
 using BAP.SCRAP;
 
 using ScrapScrapAP.Archipelago;
+using ScrapScrapAP.Data;
 
 namespace ScrapScrapAP;
 
@@ -30,31 +31,32 @@ internal static void RecoverLocations()
         APClient.SendLocation(527985001);
     }
 
-int damageIndex = -1;
 var stats = StatUpgrades.Config.Stats;
 
 for (int i = 0; i < StatUpgrades.StatCount; i++)
 {
-    if (stats[i].Id == "damage")
+    string upgradeId = stats[i].Id;
+
+    // Ignore upgrades that aren't in our catalogue.
+    if (!UpgradeCatalog.ById.TryGetValue(upgradeId, out var upgrade))
     {
-        damageIndex = i;
-        break;
+        continue;
+    }
+
+    int purchasedLevel = StatUpgrades.LevelOf(
+        StatUpgrades.LocalPeer, i
+    );
+
+    // Recover every previously purchased level.
+    for (int level = 1;
+         level <= purchasedLevel &&
+         level <= upgrade.LocationIds.Length;
+         level++)
+    {
+        APClient.SendLocation(upgrade.LocationIds[level - 1]);
     }
 }
 
-if (damageIndex >= 0)
-{
-    int damageLevel = StatUpgrades.LevelOf(
-        StatUpgrades.LocalPeer, damageIndex
-    );
-
-    Plugin.ModLog.LogInfo($"Recovered damage level: {damageLevel}");
-
-    if (damageLevel >= 1)
-{
-    APClient.SendLocation(527985002);
-}
-}
 }
 
     internal static bool IsActive

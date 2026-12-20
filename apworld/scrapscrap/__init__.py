@@ -8,6 +8,26 @@ from Options import PerGameCommonOptions
 from worlds.AutoWorld import World
 from worlds.generic.Rules import set_rule
 
+import json
+import pkgutil
+
+
+raw_data = pkgutil.get_data(__name__, "data/upgrades.json")
+
+if raw_data is None:
+    raise FileNotFoundError("Missing upgrade database")
+
+UPGRADES = json.loads(raw_data)
+
+UPGRADES_BY_ID = {
+    upgrade["id"]: upgrade
+    for upgrade in UPGRADES
+}
+
+TEST_UPGRADE_LEVELS = {
+    "damage": 2,
+    "stamina": 2,
+}
 
 
 class ScrapScrapItem(Item):
@@ -29,14 +49,14 @@ class ScrapScrapWorld(World):
     options_dataclass = PerGameCommonOptions
     
     item_name_to_id = {
-        "Progressive Damage": 527984000,
+        "Progressive Damage": UPGRADES_BY_ID["damage"]["item_id"],
         "Test Scrap": 527984001,
     }
     
     location_name_to_id = {
         "Test Robot Puzzle": 527985000,
         "Test Trinkit": 527985001,
-        "Damage Level 1": 527985002,
+        "Damage Level 1": UPGRADES_BY_ID["damage"]["location_ids"][0],
     }
     
     def create_regions(self):

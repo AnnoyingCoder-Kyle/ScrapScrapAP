@@ -7,6 +7,7 @@ namespace ScrapScrapAP;
 
 using System.Threading.Tasks;
 using ScrapScrapAP.Archipelago;
+using ScrapScrapAP.Data;
 
 [BepInPlugin("scrapscrap.archipelago", "SCRAPSCRAP Archipelago", "0.0.1")]
 public class Plugin : BasePlugin
@@ -18,6 +19,16 @@ public class Plugin : BasePlugin
   public override void Load()
   {
     ModLog = Log;
+
+    try
+{
+    UpgradeCatalog.Load();
+}
+catch (System.Exception ex)
+{
+    Log.LogError($"Failed to load upgrade catalogue: {ex}");
+    return;
+}
 
     APSaveSlot = Config.Bind(
         "Archipelago", "SaveSlot", 0,
