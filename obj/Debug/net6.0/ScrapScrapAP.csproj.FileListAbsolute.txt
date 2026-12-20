@@ -1,0 +1,15 @@
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\ScrapScrapAP.csproj.AssemblyReference.cache
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\ScrapScrapAP.GeneratedMSBuildEditorConfig.editorconfig
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\ScrapScrapAP.AssemblyInfoInputs.cache
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\ScrapScrapAP.AssemblyInfo.cs
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\ScrapScrapAP.csproj.CoreCompileInputs.cache
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\bin\Debug\net6.0\ScrapScrapAP.deps.json
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\bin\Debug\net6.0\ScrapScrapAP.dll
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\bin\Debug\net6.0\ScrapScrapAP.pdb
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\ScrapScrapAP.dll
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\refint\ScrapScrapAP.dll
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\ScrapScrapAP.pdb
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\ref\ScrapScrapAP.dll
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\bin\Debug\net6.0\Archipelago.MultiClient.Net.dll
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\bin\Debug\net6.0\Newtonsoft.Json.dll
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\ScrapScr.7E152C29.Up2Date
