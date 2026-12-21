@@ -9,7 +9,7 @@ namespace ScrapScrapAP.Data;
 internal static class UpgradeCatalog
 {
     internal static Dictionary<string, UpgradeDefinition> ById
-    
+
         { get; private set; } = new();
 
     internal static Dictionary<long, UpgradeDefinition> ByItemId
@@ -33,8 +33,9 @@ internal static class UpgradeCatalog
         ByItemId = upgrades.ToDictionary(u => u.ItemId);
 
         Plugin.ModLog.LogInfo(
-            $"Loaded {upgrades.Count} upgrade categories " +
-            $"with {upgrades.Sum(u => u.MaxLevel)} levels."
+            $"Loaded {upgrades.Count} upgrade categories with " +
+            $"{upgrades.Sum(u => u.PurchasableMax)} purchasable levels " +
+            $"({upgrades.Sum(u => u.MaxLevel)} defined)."
         );
     }
 }

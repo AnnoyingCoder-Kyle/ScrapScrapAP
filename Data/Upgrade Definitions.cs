@@ -19,4 +19,13 @@ public sealed class UpgradeDefinition
 
     [JsonPropertyName("location_ids")]
     public long[] LocationIds { get; set; } = Array.Empty<long>();
+
+    [JsonPropertyName("opens_at")]
+    public int OpensAt { get; set; }
+
+    [JsonPropertyName("os_caps")]
+    public int[] OsCaps { get; set; } = Array.Empty<int>();
+
+    [JsonPropertyName("purchasable_max")]
+    public int PurchasableMax { get; set; }
 }
