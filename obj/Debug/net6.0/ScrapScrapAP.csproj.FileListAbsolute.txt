@@ -15,3 +15,4 @@ D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\ScrapScrap
 D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\refint\ScrapScrapAP.dll
 D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\ScrapScrapAP.pdb
 D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\obj\Debug\net6.0\ref\ScrapScrapAP.dll
+D:\Coding\ScrapScrap_Archi\ScraoScrapAP\ScrapScrapAP\bin\Debug\net6.0\Data\world_locations.json

@@ -4,6 +4,7 @@ using BAP.SCRAP;
 using System.Collections.Generic;
 
 using ScrapScrapAP.Archipelago;
+using ScrapScrapAP.Data;
 
 namespace ScrapScrapAP.Patches;
 
@@ -16,15 +17,15 @@ internal static class PuzzlePatch
 private static void Postfix(string __0)
 {
     if (!APSaveState.IsActive)
-{
-    return;
-}
-    Plugin.ModLog.LogInfo($"Puzzle solved: {__0}");
-
-    if (__0 == "ea22cc4adf31441483675aeb32726900")
     {
-        
-        APClient.SendLocation(527985000);
+        return;
+    }
+
+    if (WorldLocationCatalog.ByGameId.TryGetValue(
+        __0, out var location) &&
+        location.Type == "puzzle")
+    {
+        APClient.SendLocation(location.LocationId);
     }
 }
 }

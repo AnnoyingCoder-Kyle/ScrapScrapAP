@@ -28,6 +28,15 @@
       <Private>false</Private>
     </Reference>
 
+    <Reference Include="Unity.Mathematics">
+        <HintPath>$(GamePath)\BepInEx\interop\Unity.Mathematics.dll</HintPath>
+        <Private>false</Private>
+    </Reference>
+
+    <None Update="Data\world_locations.json">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+
     <Reference Include="Il2CppInterop.Runtime">
       <HintPath>$(GamePath)\BepInEx\core\Il2CppInterop.Runtime.dll</HintPath>
       <Private>false</Private>

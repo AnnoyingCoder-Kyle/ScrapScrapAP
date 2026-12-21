@@ -2,6 +2,7 @@ using HarmonyLib;
 using BAP.SCRAP;
 
 using ScrapScrapAP.Archipelago;
+using ScrapScrapAP.Data;
 
 namespace ScrapScrapAP.Patches;
 
@@ -12,13 +13,15 @@ internal static class RelicPatch
   private static void Postfix(string __0)
   {
     if (!APSaveState.IsActive)
-{
-    return;
-}
-    Plugin.ModLog.LogInfo($"Relic found: {__0}");
-    if (__0 == "c1b8c36e501a41c29d0acf5856f509cc")
-{
-    APClient.SendLocation(527985001);
-}
+    {
+        return;
+    }
+
+    if (WorldLocationCatalog.ByGameId.TryGetValue(
+        __0, out var location) &&
+        location.Type == "relic")
+    {
+        APClient.SendLocation(location.LocationId);
+    }
   }
 }

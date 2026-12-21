@@ -23,6 +23,7 @@ public class Plugin : BasePlugin
     try
 {
     UpgradeCatalog.Load();
+    WorldLocationCatalog.Load();
 }
 catch (System.Exception ex)
 {

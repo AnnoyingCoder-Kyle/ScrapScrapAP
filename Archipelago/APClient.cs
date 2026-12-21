@@ -4,6 +4,7 @@ using Archipelago.MultiClient.Net.Enums;
 using Archipelago.MultiClient.Net.Helpers;
 
 namespace ScrapScrapAP.Archipelago;
+
 using ScrapScrapAP.Data;
 
 internal static class APClient
@@ -23,7 +24,7 @@ internal static class APClient
                 game,
                 slot,
                 ItemsHandlingFlags.AllItems,
-                password: password 
+                password: password
             );
 
             if (result is LoginFailure failure)
@@ -45,76 +46,104 @@ internal static class APClient
             Plugin.ModLog.LogError($"Connection failed: {ex.Message}");
         }
     }
-  private static void OnItemReceived(ReceivedItemsHelper helper)
-{
-    if (!helper.Any())
+    private static void OnItemReceived(ReceivedItemsHelper helper)
     {
-        return;
-    }
-
-    var item = helper.DequeueItem();
-
-    Plugin.ModLog.LogInfo(
-        $"AP item received: {item.ItemDisplayName} | " +
-        $"Item ID: {item.ItemId} | " +
-        $"Location: {item.LocationDisplayName} | " +
-        $"Location ID: {item.LocationId}"
-    );
-
-    if (item.ItemGame == "SCRAPSCRAP" &&
-    UpgradeCatalog.ByItemId.TryGetValue(item.ItemId, out var upgrade))
-{
-    int permissions = 0;
-
-    foreach (var receivedItem in helper.AllItemsReceived)
-    {
-        if (receivedItem.ItemGame == "SCRAPSCRAP" &&
-            receivedItem.ItemId == upgrade.ItemId)
+        if (!helper.Any())
         {
-            permissions++;
+            return;
         }
-    }
 
-    UpgradePermissions.SetAllowedLevel(upgrade.Id, permissions);
-}
-}
-internal static void SendLocation(long locationId)
-{
-    var session = Session;
-
-    // Ignore locations that are not enabled in this seed.
-if (!session.Locations.AllLocations.Contains(locationId))
-{
-    return;
-}
-
-if (session.Locations.AllLocationsChecked.Contains(locationId))
-{
-    return;
-}
-
-    if (session == null || !session.Socket.Connected)
-    {
-        Plugin.ModLog.LogWarning(
-            $"Cannot send location {locationId}: Not connected."
-        );
-
-        return;
-    }
-
-    try
-    {
-        session.Locations.CompleteLocationChecks(locationId);
+        var item = helper.DequeueItem();
 
         Plugin.ModLog.LogInfo(
-            $"Submitted AP location: {locationId}"
+            $"AP item received: {item.ItemDisplayName} | " +
+            $"Item ID: {item.ItemId} | " +
+            $"Location: {item.LocationDisplayName} | " +
+            $"Location ID: {item.LocationId}"
+        );
+
+        if (item.ItemGame != "SCRAPSCRAP")
+        {
+            return;
+        }
+
+        string permissionId;
+
+        if (item.ItemId == OSUpgradeData.ItemId)
+        {
+            permissionId = OSUpgradeData.PermissionId;
+        }
+        else if (UpgradeCatalog.ByItemId.TryGetValue(
+            item.ItemId, out var upgrade))
+        {
+            permissionId = upgrade.Id;
+        }
+        else
+        {
+            return;
+        }
+
+        int permissions = 0;
+
+        foreach (var receivedItem in helper.AllItemsReceived)
+        {
+            if (receivedItem.ItemGame == "SCRAPSCRAP" &&
+                receivedItem.ItemId == item.ItemId)
+            {
+                permissions++;
+            }
+        }
+
+        UpgradePermissions.SetAllowedLevel(
+            permissionId,
+            permissions
         );
     }
-    catch (Exception ex)
+    internal static void SendLocation(long locationId)
     {
-        Plugin.ModLog.LogError(
-            $"Failed to send location: {ex.Message}"
-        );
+        // Ensure AP is active for this game session.
+        if (!APSaveState.IsActive)
+        {
+            return;
+        }
+
+        var session = Session;
+
+        // Ensure we have a connected session.
+        if (session == null || !session.Socket.Connected)
+        {
+            Plugin.ModLog.LogWarning(
+                $"Cannot send location {locationId}: Not connected."
+            );
+
+            return;
+        }
+
+        // Ignore locations not enabled in this seed.
+        if (!session.Locations.AllLocations.Contains(locationId))
+        {
+            return;
+        }
+
+        // Ignore locations already checked.
+        if (session.Locations.AllLocationsChecked.Contains(locationId))
+        {
+            return;
+        }
+
+        try
+        {
+            session.Locations.CompleteLocationChecks(locationId);
+
+            Plugin.ModLog.LogInfo(
+                $"Submitted AP location: {locationId}"
+            );
+        }
+        catch (Exception ex)
+        {
+            Plugin.ModLog.LogError(
+                $"Failed to send location: {ex.Message}"
+            );
+        }
     }
-}
 }

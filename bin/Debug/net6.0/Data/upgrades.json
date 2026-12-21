@@ -10,7 +10,18 @@
             527986003,
             527986004,
             527986005
-        ]
+        ],
+        "opens_at": 1,
+        "os_caps": [
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5
+        ],
+        "purchasable_max": 5
     },
     {
         "id": "attack",
@@ -21,7 +32,18 @@
             527986101,
             527986102,
             527986103
-        ]
+        ],
+        "opens_at": 3,
+        "os_caps": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            2,
+            3
+        ],
+        "purchasable_max": 3
     },
     {
         "id": "speed",
@@ -32,7 +54,18 @@
             527986201,
             527986202,
             527986203
-        ]
+        ],
+        "opens_at": 3,
+        "os_caps": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            3,
+            3
+        ],
+        "purchasable_max": 3
     },
     {
         "id": "stamina",
@@ -49,7 +82,18 @@
             527986307,
             527986308,
             527986309
-        ]
+        ],
+        "opens_at": 1,
+        "os_caps": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            8
+        ],
+        "purchasable_max": 8
     },
     {
         "id": "battery",
@@ -69,7 +113,18 @@
             527986410,
             527986411,
             527986412
-        ]
+        ],
+        "opens_at": 1,
+        "os_caps": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            9,
+            11
+        ],
+        "purchasable_max": 11
     },
     {
         "id": "scrap",
@@ -87,7 +142,18 @@
             527986508,
             527986509,
             527986510
-        ]
+        ],
+        "opens_at": 1,
+        "os_caps": [
+            2,
+            3,
+            4,
+            6,
+            9,
+            10,
+            10
+        ],
+        "purchasable_max": 10
     },
     {
         "id": "cube",
@@ -105,7 +171,18 @@
             527986608,
             527986609,
             527986610
-        ]
+        ],
+        "opens_at": 1,
+        "os_caps": [
+            2,
+            3,
+            4,
+            6,
+            9,
+            10,
+            10
+        ],
+        "purchasable_max": 10
     },
     {
         "id": "chain",
@@ -119,7 +196,18 @@
             527986704,
             527986705,
             527986706
-        ]
+        ],
+        "opens_at": 2,
+        "os_caps": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            6
+        ],
+        "purchasable_max": 6
     },
     {
         "id": "auto_collect",
@@ -128,7 +216,18 @@
         "item_id": 527984108,
         "location_ids": [
             527986801
-        ]
+        ],
+        "opens_at": 2,
+        "os_caps": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "compact",
@@ -137,7 +236,18 @@
         "item_id": 527984109,
         "location_ids": [
             527986901
-        ]
+        ],
+        "opens_at": 2,
+        "os_caps": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "compact_cooldown",
@@ -148,7 +258,18 @@
             527987001,
             527987002,
             527987003
-        ]
+        ],
+        "opens_at": 3,
+        "os_caps": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            3,
+            3
+        ],
+        "purchasable_max": 3
     },
     {
         "id": "compact_battery",
@@ -157,7 +278,18 @@
         "item_id": 527984111,
         "location_ids": [
             527987101
-        ]
+        ],
+        "opens_at": 4,
+        "os_caps": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "boost_jump",
@@ -168,7 +300,18 @@
             527987201,
             527987202,
             527987203
-        ]
+        ],
+        "opens_at": 3,
+        "os_caps": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3
+        ],
+        "purchasable_max": 3
     },
     {
         "id": "boost_jump_cooldown",
@@ -178,7 +321,18 @@
         "location_ids": [
             527987301,
             527987302
-        ]
+        ],
+        "opens_at": 4,
+        "os_caps": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2
+        ],
+        "purchasable_max": 2
     },
     {
         "id": "energy_blast",
@@ -187,7 +341,18 @@
         "item_id": 527984114,
         "location_ids": [
             527987401
-        ]
+        ],
+        "opens_at": 5,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "blast_cooldown",
@@ -198,7 +363,18 @@
             527987501,
             527987502,
             527987503
-        ]
+        ],
+        "opens_at": 6,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            3
+        ],
+        "purchasable_max": 3
     },
     {
         "id": "blast_radius",
@@ -207,7 +383,18 @@
         "item_id": 527984116,
         "location_ids": [
             527987601
-        ]
+        ],
+        "opens_at": 7,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "cluster_blast",
@@ -216,7 +403,18 @@
         "item_id": 527984117,
         "location_ids": [
             527987701
-        ]
+        ],
+        "opens_at": 7,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "black_hole",
@@ -225,7 +423,18 @@
         "item_id": 527984118,
         "location_ids": [
             527987801
-        ]
+        ],
+        "opens_at": 6,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "ground_pound",
@@ -234,7 +443,18 @@
         "item_id": 527984119,
         "location_ids": [
             527987901
-        ]
+        ],
+        "opens_at": 7,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "shockwave_swing",
@@ -243,7 +463,18 @@
         "item_id": 527984120,
         "location_ids": [
             527988001
-        ]
+        ],
+        "opens_at": 7,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "scanner",
@@ -254,7 +485,18 @@
             527988101,
             527988102,
             527988103
-        ]
+        ],
+        "opens_at": 3,
+        "os_caps": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3
+        ],
+        "purchasable_max": 3
     },
     {
         "id": "scrap_bot",
@@ -267,7 +509,18 @@
             527988203,
             527988204,
             527988205
-        ]
+        ],
+        "opens_at": 2,
+        "os_caps": [
+            0,
+            1,
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "purchasable_max": 5
     },
     {
         "id": "bot_knuckles",
@@ -279,7 +532,18 @@
             527988302,
             527988303,
             527988304
-        ]
+        ],
+        "opens_at": 3,
+        "os_caps": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            4,
+            4
+        ],
+        "purchasable_max": 4
     },
     {
         "id": "scrap_bot_plus",
@@ -290,7 +554,18 @@
             527988401,
             527988402,
             527988403
-        ]
+        ],
+        "opens_at": 4,
+        "os_caps": [
+            0,
+            0,
+            0,
+            1,
+            2,
+            3,
+            3
+        ],
+        "purchasable_max": 3
     },
     {
         "id": "transport_bot",
@@ -303,7 +578,18 @@
             527988503,
             527988504,
             527988505
-        ]
+        ],
+        "opens_at": 3,
+        "os_caps": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "purchasable_max": 5
     },
     {
         "id": "transport_plus",
@@ -314,7 +600,18 @@
             527988601,
             527988602,
             527988603
-        ]
+        ],
+        "opens_at": 3,
+        "os_caps": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            3,
+            3
+        ],
+        "purchasable_max": 3
     },
     {
         "id": "compact_bot",
@@ -327,7 +624,18 @@
             527988703,
             527988704,
             527988705
-        ]
+        ],
+        "opens_at": 4,
+        "os_caps": [
+            0,
+            0,
+            0,
+            1,
+            2,
+            3,
+            5
+        ],
+        "purchasable_max": 5
     },
     {
         "id": "compact_bot_plus",
@@ -338,7 +646,18 @@
             527988801,
             527988802,
             527988803
-        ]
+        ],
+        "opens_at": 6,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "power_bot",
@@ -349,7 +668,18 @@
             527988901,
             527988902,
             527988903
-        ]
+        ],
+        "opens_at": 5,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            3
+        ],
+        "purchasable_max": 3
     },
     {
         "id": "power_plus",
@@ -360,7 +690,18 @@
             527989001,
             527989002,
             527989003
-        ]
+        ],
+        "opens_at": 5,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            3
+        ],
+        "purchasable_max": 3
     },
     {
         "id": "robot_speed",
@@ -371,7 +712,18 @@
             527989101,
             527989102,
             527989103
-        ]
+        ],
+        "opens_at": 4,
+        "os_caps": [
+            0,
+            0,
+            0,
+            1,
+            2,
+            2,
+            3
+        ],
+        "purchasable_max": 3
     },
     {
         "id": "robot_battery",
@@ -383,7 +735,18 @@
             527989202,
             527989203,
             527989204
-        ]
+        ],
+        "opens_at": 5,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            2
+        ],
+        "purchasable_max": 2
     },
     {
         "id": "warp_home",
@@ -392,7 +755,18 @@
         "item_id": 527984133,
         "location_ids": [
             527989301
-        ]
+        ],
+        "opens_at": 7,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "press_batch",
@@ -404,7 +778,18 @@
             527989402,
             527989403,
             527989404
-        ]
+        ],
+        "opens_at": 3,
+        "os_caps": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3
+        ],
+        "purchasable_max": 3
     },
     {
         "id": "press_instant",
@@ -413,7 +798,18 @@
         "item_id": 527984135,
         "location_ids": [
             527989501
-        ]
+        ],
+        "opens_at": 7,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "magnet",
@@ -422,7 +818,18 @@
         "item_id": 527984136,
         "location_ids": [
             527989601
-        ]
+        ],
+        "opens_at": 5,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "magnet_strength",
@@ -432,7 +839,18 @@
         "location_ids": [
             527989701,
             527989702
-        ]
+        ],
+        "opens_at": 5,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            2
+        ],
+        "purchasable_max": 2
     },
     {
         "id": "magnet_cooldown",
@@ -442,7 +860,18 @@
         "location_ids": [
             527989801,
             527989802
-        ]
+        ],
+        "opens_at": 6,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2
+        ],
+        "purchasable_max": 2
     },
     {
         "id": "auto_magnet",
@@ -451,7 +880,18 @@
         "item_id": 527984139,
         "location_ids": [
             527989901
-        ]
+        ],
+        "opens_at": 7,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "auto_crane",
@@ -460,7 +900,18 @@
         "item_id": 527984140,
         "location_ids": [
             527990001
-        ]
+        ],
+        "opens_at": 5,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "mega_magnet",
@@ -469,7 +920,18 @@
         "item_id": 527984141,
         "location_ids": [
             527990101
-        ]
+        ],
+        "opens_at": 7,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "mega_black_hole",
@@ -478,7 +940,18 @@
         "item_id": 527984142,
         "location_ids": [
             527990201
-        ]
+        ],
+        "opens_at": 7,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "mega_compact",
@@ -487,7 +960,18 @@
         "item_id": 527984143,
         "location_ids": [
             527990301
-        ]
+        ],
+        "opens_at": 7,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+        ],
+        "purchasable_max": 1
     },
     {
         "id": "mega_robot_battery",
@@ -496,6 +980,17 @@
         "item_id": 527984144,
         "location_ids": [
             527990401
-        ]
+        ],
+        "opens_at": 7,
+        "os_caps": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+        ],
+        "purchasable_max": 1
     }
 ]

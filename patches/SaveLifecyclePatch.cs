@@ -1,21 +1,44 @@
-using HarmonyLib;
 using BAP.SCRAP;
-
-using ScrapScrapAP.Archipelago;
+using HarmonyLib;
+using System.Collections.Generic;
+using System.Reflection;
 
 namespace ScrapScrapAP.Patches;
 
-[HarmonyPatch(typeof(GameSave), nameof(GameSave.SwitchSlot))]
-
-
-
-[HarmonyPatch(typeof(GameSave), nameof(GameSave.MarkPlaying))]
-internal static class MarkPlayingPatch
+[HarmonyPatch]
+internal static class SaveLifecyclePatch
 {
-  [HarmonyPostfix]
-  private static void PostFix()
+  private static IEnumerable<MethodBase> TargetMethods()
   {
-    APSaveState.RecoverLocations();
-    
+    yield return AccessTools.Method(
+        typeof(GameSave),
+        nameof(GameSave.HoldWrites)
+    );
+
+    yield return AccessTools.Method(
+        typeof(GameSave),
+        nameof(GameSave.HoldWritesUntilPlay)
+    );
+
+    yield return AccessTools.Method(
+        typeof(GameSave),
+        nameof(GameSave.SwitchSlot)
+    );
+
+    yield return AccessTools.Method(
+        typeof(GameSave),
+        nameof(GameSave.WipeSession)
+    );
+
+    yield return AccessTools.Method(
+        typeof(GameSave),
+        nameof(GameSave.WriteSeededSession)
+    );
+  }
+
+  [HarmonyPrefix]
+  private static void Prefix(MethodBase __originalMethod)
+  {
+    APSaveState.MarkNotReady(__originalMethod.Name);
   }
 }
