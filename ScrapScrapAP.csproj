@@ -28,13 +28,37 @@
       <Private>false</Private>
     </Reference>
 
+    <Reference Include="BAP.SCRAP">
+      <HintPath>$(GamePath)\BepInEx\interop\Unity.Transforms.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <Reference Include="Unity.Entities">
+      <HintPath>$(GamePath)\BepInEx\interop\Unity.Entities.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <Reference Include="Unity.Entities">
+      <HintPath>$(GamePath)\BepInEx\interop\Unity.InputSystem.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <Reference Include="Unity.Entities">
+      <HintPath>$(GamePath)\BepInEx\interop\UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
     <Reference Include="Unity.Mathematics">
-        <HintPath>$(GamePath)\BepInEx\interop\Unity.Mathematics.dll</HintPath>
-        <Private>false</Private>
+      <HintPath>$(GamePath)\BepInEx\interop\Unity.Mathematics.dll</HintPath>
+      <Private>false</Private>
     </Reference>
 
     <None Update="Data\world_locations.json">
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+
+    <None Update="Data\trinkets.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
 
     <Reference Include="Il2CppInterop.Runtime">

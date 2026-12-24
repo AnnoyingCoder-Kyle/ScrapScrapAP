@@ -30,7 +30,7 @@ for match in re.finditer(pattern, text):
         "max_level": maximum,
         "item_id": 527984100 + index,
         "location_ids": [
-            527986000 + index * 100 + level
+            527992000 + index * 100 + level
             for level in range(1, maximum + 1)
         ],
     }

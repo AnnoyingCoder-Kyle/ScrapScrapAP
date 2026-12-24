@@ -1,5 +1,5 @@
 using BAP.SCRAP;
-
+using ScrapScrapAP.Rewards;
 using ScrapScrapAP.Archipelago;
 using ScrapScrapAP.Data;
 
@@ -12,7 +12,7 @@ internal static class APSaveState
     public static void MarkNotReady(string source)
     {
         _sessionReady = false;
-
+        TrapRewards.ClearStaticInterference();
         Plugin.ModLog.LogInfo(
             $"AP session suspended: {source}"
         );
@@ -25,6 +25,9 @@ internal static class APSaveState
             !GameSave.IsRestoring;
 
     }
+    public static bool IsConfiguredSlot =>
+        Plugin.APSaveSlot > 0 &&
+        SaveSlots.Active + 1 == Plugin.APSaveSlot;
 
     internal static void RecoverLocations()
     {
@@ -112,8 +115,7 @@ internal static class APSaveState
 
     public static bool IsActive =>
         _sessionReady &&
-        Plugin.APSaveSlot > 0 &&
-        SaveSlots.Active + 1 == Plugin.APSaveSlot &&
+        IsConfiguredSlot &&
         IsSupportedMode;
 
 

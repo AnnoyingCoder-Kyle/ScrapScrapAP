@@ -1,0 +1,685 @@
+{
+  "use_requirements": true,
+  "unlock_everything": false,
+  "os_costs": [
+    {
+      "os_level": 1,
+      "version": "1.0",
+      "ram": 0,
+      "power": 0,
+      "floppy": 0
+    },
+    {
+      "os_level": 2,
+      "version": "2.0",
+      "ram": 2,
+      "power": 0,
+      "floppy": 0
+    },
+    {
+      "os_level": 3,
+      "version": "3.0",
+      "ram": 2,
+      "power": 0,
+      "floppy": 0
+    },
+    {
+      "os_level": 4,
+      "version": "4.0",
+      "ram": 4,
+      "power": 0,
+      "floppy": 0
+    },
+    {
+      "os_level": 5,
+      "version": "5.0",
+      "ram": 4,
+      "power": 0,
+      "floppy": 0
+    },
+    {
+      "os_level": 6,
+      "version": "6.0",
+      "ram": 5,
+      "power": 0,
+      "floppy": 0
+    },
+    {
+      "os_level": 7,
+      "version": "7.0",
+      "ram": 6,
+      "power": 0,
+      "floppy": 0
+    }
+  ],
+  "upgrade_costs": [
+    {
+      "id": "damage",
+      "requires": [],
+      "prices": [
+        1,
+        3,
+        6,
+        11,
+        17
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "attack",
+      "requires": [],
+      "prices": [
+        3,
+        11,
+        57
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "speed",
+      "requires": [],
+      "prices": [
+        2,
+        6,
+        23
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "stamina",
+      "requires": [],
+      "prices": [
+        1,
+        3,
+        6,
+        8,
+        11,
+        17,
+        20,
+        25,
+        30
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "battery",
+      "requires": [],
+      "prices": [
+        1,
+        3,
+        6,
+        11,
+        17,
+        23,
+        29,
+        40,
+        52,
+        69,
+        86,
+        86
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "scrap",
+      "requires": [],
+      "prices": [
+        1,
+        3,
+        6,
+        11,
+        17,
+        23,
+        29,
+        34,
+        57,
+        172
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "cube",
+      "requires": [],
+      "prices": [
+        1,
+        3,
+        6,
+        11,
+        17,
+        23,
+        29,
+        34,
+        57,
+        172
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "chain",
+      "requires": [],
+      "prices": [
+        3,
+        7,
+        15,
+        25,
+        30,
+        39
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "auto_collect",
+      "requires": [],
+      "prices": [
+        2
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "compact",
+      "requires": [],
+      "prices": [
+        2
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "compact_cooldown",
+      "requires": [
+        "compact"
+      ],
+      "prices": [
+        2,
+        6,
+        25
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "compact_battery",
+      "requires": [
+        "compact"
+      ],
+      "prices": [
+        3
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "boost_jump",
+      "requires": [],
+      "prices": [
+        3,
+        6,
+        13
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "boost_jump_cooldown",
+      "requires": [
+        "boost_jump"
+      ],
+      "prices": [
+        3,
+        13
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "energy_blast",
+      "requires": [],
+      "prices": [
+        11
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "blast_cooldown",
+      "requires": [
+        "energy_blast"
+      ],
+      "prices": [
+        13,
+        30,
+        33
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "blast_radius",
+      "requires": [
+        "energy_blast"
+      ],
+      "prices": [
+        30
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "cluster_blast",
+      "requires": [
+        "energy_blast"
+      ],
+      "prices": [
+        45
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "black_hole",
+      "requires": [
+        "energy_blast"
+      ],
+      "prices": [
+        36
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "ground_pound",
+      "requires": [],
+      "prices": [
+        287
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "shockwave_swing",
+      "requires": [],
+      "prices": [
+        287
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "scanner",
+      "requires": [],
+      "prices": [
+        6,
+        6,
+        34
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "scrap_bot",
+      "requires": [],
+      "prices": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        3,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "bot_knuckles",
+      "requires": [
+        "scrap_bot"
+      ],
+      "prices": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "scrap_bot_plus",
+      "requires": [
+        "scrap_bot"
+      ],
+      "prices": [
+        0,
+        0,
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "transport_bot",
+      "requires": [],
+      "prices": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "transport_plus",
+      "requires": [
+        "transport_bot"
+      ],
+      "prices": [
+        0,
+        0,
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "compact_bot",
+      "requires": [],
+      "prices": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "compact_bot_plus",
+      "requires": [
+        "compact_bot"
+      ],
+      "prices": [
+        0,
+        0,
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "power_bot",
+      "requires": [],
+      "prices": [
+        0,
+        0,
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "power_plus",
+      "requires": [
+        "power_bot"
+      ],
+      "prices": [
+        0,
+        0,
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "robot_speed",
+      "requires": [
+        "scrap_bot",
+        "transport_bot",
+        "compact_bot",
+        "power_bot"
+      ],
+      "prices": [
+        0,
+        0,
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "robot_battery",
+      "requires": [
+        "scrap_bot",
+        "transport_bot",
+        "compact_bot",
+        "power_bot"
+      ],
+      "prices": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "warp_home",
+      "requires": [
+        "scrap_bot",
+        "transport_bot",
+        "compact_bot",
+        "power_bot"
+      ],
+      "prices": [
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2
+      ]
+    },
+    {
+      "id": "press_batch",
+      "requires": [],
+      "prices": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "press_instant",
+      "requires": [],
+      "prices": [
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2
+      ]
+    },
+    {
+      "id": "magnet",
+      "requires": [],
+      "prices": [
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2
+      ]
+    },
+    {
+      "id": "magnet_strength",
+      "requires": [
+        "magnet"
+      ],
+      "prices": [
+        0,
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "magnet_cooldown",
+      "requires": [
+        "magnet"
+      ],
+      "prices": [
+        0,
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "auto_magnet",
+      "requires": [
+        "magnet"
+      ],
+      "prices": [
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2
+      ]
+    },
+    {
+      "id": "auto_crane",
+      "requires": [],
+      "prices": [
+        0
+      ],
+      "ram_prices": [],
+      "floppy_prices": [
+        2
+      ]
+    },
+    {
+      "id": "mega_magnet",
+      "requires": [
+        "magnet"
+      ],
+      "prices": [
+        1000
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "mega_black_hole",
+      "requires": [
+        "black_hole"
+      ],
+      "prices": [
+        1000
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "mega_compact",
+      "requires": [
+        "compact"
+      ],
+      "prices": [
+        1000
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    },
+    {
+      "id": "mega_robot_battery",
+      "requires": [
+        "scrap_bot",
+        "transport_bot",
+        "compact_bot",
+        "power_bot"
+      ],
+      "prices": [
+        1000
+      ],
+      "ram_prices": [],
+      "floppy_prices": []
+    }
+  ]
+}

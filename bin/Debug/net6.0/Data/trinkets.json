@@ -1,0 +1,164 @@
+[
+    {
+        "game_id": "c1b8c36e501a41c29d0acf5856f509cc",
+        "name": "Bippo Lighter",
+        "description": "Makes sparks. Frequently borrowed. Rarely returned. No regrets.",
+        "bonus": "Scrap Press takes {0} scraps and produces {1} trash cubes.",
+        "location_id": 527985001,
+        "item_id": 527984300,
+        "item_name": "Trinket: Bippo Lighter"
+    },
+    {
+        "game_id": "015cbe88fa6e4c84b4e5ab01bf4020a4",
+        "name": "Puzzle Cube",
+        "description": "43 quintillion states. Current state: unsolved.",
+        "bonus": "Every robot's Battery lasts 120 seconds longer.",
+        "location_id": 527989001,
+        "item_id": 527984301,
+        "item_name": "Trinket: Puzzle Cube"
+    },
+    {
+        "game_id": "076838ea4a7fb4e24bfb13c5bef230e7",
+        "name": "Digital Camera",
+        "description": "Battery dead. Memory full.",
+        "bonus": "Scrap Haulers carry twice as much scrap.",
+        "location_id": 527989002,
+        "item_id": 527984302,
+        "item_name": "Trinket: Digital Camera"
+    },
+    {
+        "game_id": "0cac1fb7f92a94959b67d143dad4b54d",
+        "name": "Garden Gnome",
+        "description": "404: Garden Not Found",
+        "bonus": "Builds a robot that carries trash cubes to the Power Press.",
+        "location_id": 527989003,
+        "item_id": 527984303,
+        "item_name": "Trinket: Garden Gnome"
+    },
+    {
+        "game_id": "12514db0ca52644508a4cc2b03952f7a",
+        "name": "Boxing Gloves",
+        "description": "A device that makes punching less effective. Fascinating.",
+        "bonus": "Builds a robot that breaks trash into scrap.",
+        "location_id": 527989004,
+        "item_id": 527984304,
+        "item_name": "Trinket: Boxing Gloves"
+    },
+    {
+        "game_id": "1a93d79213d184ba58529223dcc17baf",
+        "name": "Soccer Ball",
+        "description": "Excellent at being kicked. No patch needed.",
+        "bonus": "Builds a robot that carries scrap to the Scrap Press.",
+        "location_id": 527989005,
+        "item_id": 527984305,
+        "item_name": "Trinket: Soccer Ball"
+    },
+    {
+        "game_id": "272c55eaff7c494aa38dff627a32c520",
+        "name": "Toy Plane",
+        "description": "A wooden aircraft for imaginary adventures. Doesn't actually fly.",
+        "bonus": "Increases Stamina duration and recovery.",
+        "location_id": 527989006,
+        "item_id": 527984306,
+        "item_name": "Trinket: Toy Plane"
+    },
+    {
+        "game_id": "27def7497e96b495c8f979ef56ad7a96",
+        "name": "Mystic 8 Ball",
+        "description": "Humans used this to make decisions. This explains a lot.",
+        "bonus": "Cube Haulers carry twice as many trash cubes.",
+        "location_id": 527989007,
+        "item_id": 527984307,
+        "item_name": "Trinket: Mystic 8 Ball"
+    },
+    {
+        "game_id": "2828bc6529de4f3a866249dad626c5ad",
+        "name": "Flip Phone",
+        "description": "Folds and unfolds. Battery ejects on impact. Slightly unhinged.",
+        "bonus": "Recharging a robot also recharges nearby robots with an empty Battery.",
+        "location_id": 527989008,
+        "item_id": 527984308,
+        "item_name": "Trinket: Flip Phone"
+    },
+    {
+        "game_id": "29bfa8215f404d088d32f4d468114bf4",
+        "name": "Ukulele",
+        "description": "A small guitar for smaller musicians. Boomerang capabilities: disappointing.",
+        "bonus": "Scrap Press takes {0} scraps and produces {1} trash cubes.",
+        "location_id": 527989009,
+        "item_id": 527984309,
+        "item_name": "Trinket: Ukulele"
+    },
+    {
+        "game_id": "2ae03efcef51449abd165db6541d5c69",
+        "name": "Shark Keychain",
+        "description": "Keys secured. Shark security system included.",
+        "bonus": "Hits 2% harder for every upgrade you own.",
+        "location_id": 527989010,
+        "item_id": 527984310,
+        "item_name": "Trinket: Shark Keychain"
+    },
+    {
+        "game_id": "655bf62c2b67c49e08531fbcd8d99e07",
+        "name": "Figurine",
+        "description": "Someone wrote \"Eat my ash!\" under it.",
+        "bonus": "Moves faster.",
+        "location_id": 527989011,
+        "item_id": 527984311,
+        "item_name": "Trinket: Figurine"
+    },
+    {
+        "game_id": "6d99b03ad4a5c48d286f56878dc565d1",
+        "name": "Plant in a Boot",
+        "description": "Boot system compromised. Looks like someone got root access.",
+        "bonus": "Doubles your trash cube capacity.",
+        "location_id": 527989012,
+        "item_id": 527984312,
+        "item_name": "Trinket: Plant in a Boot"
+    },
+    {
+        "game_id": "7a6a01a7844f5411ea173e7b0b5f077f",
+        "name": "Bap Boy",
+        "description": "Portable distraction. Highly effective. Goes \"BAPBAP\" when turned on.",
+        "bonus": "Scrapping breaks additional nearby trash.",
+        "location_id": 527989013,
+        "item_id": 527984313,
+        "item_name": "Trinket: Bap Boy"
+    },
+    {
+        "game_id": "81ec63fa37fa48b49b716f27d5ad3eee",
+        "name": "Cartoon Tape",
+        "description": "Tape rot detected. Cartoon brainrot intact.",
+        "bonus": "Adds one Battery.",
+        "location_id": 527989014,
+        "item_id": 527984314,
+        "item_name": "Trinket: Cartoon Tape"
+    },
+    {
+        "game_id": "a11b22c33d44e55f6677889900aabb07",
+        "name": "Ducky",
+        "description": "Some sort of bath companion. Hollow. Buoyant. Surprisingly vocal when squeezed.",
+        "bonus": "Your abilities recharge 5 seconds faster.",
+        "location_id": 527989015,
+        "item_id": 527984315,
+        "item_name": "Trinket: Ducky"
+    },
+    {
+        "game_id": "b8691a46a5b543a882944d1c0712cfb3",
+        "name": "Cool Branch",
+        "description": "Young humans would break these off trees and pretend to cast spells. Smells weird.",
+        "bonus": "Scrap Bots hit 2% harder for every upgrade you own.",
+        "location_id": 527989016,
+        "item_id": 527984316,
+        "item_name": "Trinket: Cool Branch"
+    },
+    {
+        "game_id": "ef91e135434074bbfbca7a55c9315d31",
+        "name": "Bowling Pin",
+        "description": "Purpose: to be knocked over. If I were you, I'd go on strike.",
+        "bonus": "Builds a robot that compacts scrap into trash cubes.",
+        "location_id": 527989017,
+        "item_id": 527984317,
+        "item_name": "Trinket: Bowling Pin"
+    }
+]

@@ -25,6 +25,11 @@ internal static class SatellitePatch
 
         int current = GameSave.SignalDownloads;
 
+        Plugin.ModLog.LogInfo(
+            $"Satellite goal diagnostic | Previous: {__state} | " +
+            $"Current: {current}"
+        );
+
         for (int download = Math.Max(1, __state + 1);
              download <= current &&
              download <= SatelliteData.MaximumDownloads;
