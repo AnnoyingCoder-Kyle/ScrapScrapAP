@@ -48,6 +48,11 @@
       <Private>false</Private>
     </Reference>
 
+    <Reference Include="Unity.Entities">
+      <HintPath>$(GamePath)\BepInEx\interop\UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
     <Reference Include="Unity.Mathematics">
       <HintPath>$(GamePath)\BepInEx\interop\Unity.Mathematics.dll</HintPath>
       <Private>false</Private>

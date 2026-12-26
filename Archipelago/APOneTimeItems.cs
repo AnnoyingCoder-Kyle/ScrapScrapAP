@@ -11,6 +11,7 @@ using Unity.Entities;
 
 using ScrapScrapAP.Data;
 using ScrapScrapAP.Rewards;
+using ScrapScrapAP.UI;
 
 namespace ScrapScrapAP.Archipelago;
 
@@ -141,6 +142,79 @@ internal static class APOneTimeItems
     }
   }
 
+  internal static bool TryPrepareDisconnect(
+    ArchipelagoSession session,
+    out Task cursorFlush)
+  {
+    cursorFlush = Task.CompletedTask;
+
+    var state = _state;
+
+    if (state == null ||
+        !ReferenceEquals(state.Session, session))
+    {
+      return true;
+    }
+
+    // Ensure all processed items are saved locally.
+    if (state.SavedIndex != state.NextIndex)
+    {
+      state.Data.OneTimeItemCursor = state.NextIndex;
+
+      string directory = Path.Combine(
+          BepInEx.Paths.ConfigPath,
+          "ScrapScrapAP"
+      );
+
+      if (!APRunStore.TrySave(state.Data, directory))
+      {
+        return false;
+      }
+
+      state.SavedIndex = state.NextIndex;
+    }
+
+    int target = state.NextIndex;
+    int confirmed = state.ServerIndex;
+    var pending = state.ServerUpdate;
+
+    // Stop further item delivery for this session.
+    _state = null!;
+
+    // Finish saving the server cursor in the background.
+    cursorFlush = Task.Run(() =>
+    {
+      if (pending != null)
+      {
+        try
+        {
+          confirmed = pending.GetAwaiter().GetResult();
+        }
+        catch (Exception ex)
+        {
+          Plugin.ModLog.LogWarning(
+              $"Pending cursor update failed: {ex.Message}"
+          );
+        }
+      }
+
+      if (confirmed < target && session.Socket.Connected)
+      {
+        confirmed = UpdateServerCursor(session, target);
+      }
+
+      if (confirmed < target)
+      {
+        Plugin.ModLog.LogWarning(
+            "One-time cursor saved locally, " +
+            "but not confirmed by the server."
+        );
+      }
+    });
+
+    return true;
+  }
+
   internal static void Load(
       ArchipelagoSession session,
       APRunData data)
@@ -188,6 +262,10 @@ internal static class APOneTimeItems
 
   internal static void Poll()
   {
+    if (APMenu.IsOpen)
+    {
+      return;
+    }
     if (Time.unscaledTime < _nextPollTime)
     {
       return;

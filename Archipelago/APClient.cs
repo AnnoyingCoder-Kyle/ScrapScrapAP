@@ -5,7 +5,9 @@ using Archipelago.MultiClient.Net.Helpers;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
-
+using System.Threading;
+using System.Threading.Tasks;
+using BAP.SCRAP;
 using ScrapScrapAP.Data;
 namespace ScrapScrapAP.Archipelago;
 
@@ -15,6 +17,8 @@ internal static class APClient
     _pendingTrinkets = new();
 
     private static long _nextTrinketAttempt;
+
+    private static Action _pendingConnectionSettings = null!;
 
     internal static bool HasPendingTrinkets =>
         !_pendingTrinkets.IsEmpty;
@@ -30,6 +34,168 @@ internal static class APClient
         get; private set;
     } = APUpgradeMode.ProgressivePermission;
 
+    private static int _connecting;
+
+    private static volatile string _lastConnectionError = "";
+
+    internal static bool IsConnecting =>
+        Volatile.Read(ref _connecting) != 0 ||
+        Volatile.Read(ref _pendingConnectionSettings) != null;
+
+    internal static string LastConnectionError =>
+        _lastConnectionError;
+
+    private static int _disconnecting;
+
+    internal static bool IsDisconnecting =>
+        Volatile.Read(ref _disconnecting) != 0;
+
+    internal static bool BeginDisconnect()
+    {
+        if (IsConnecting || IsDisconnecting)
+        {
+            return false;
+        }
+
+        if (!MainMenu.IsShowingMenu || GameSave.IsRestoring)
+        {
+            return false;
+        }
+
+        var session = Session;
+
+        if (session == null)
+        {
+            return false;
+        }
+
+        if (!APOneTimeItems.TryPrepareDisconnect(
+            session, out var cursorFlush))
+        {
+            _lastConnectionError =
+                "Could not save item progress. Disconnect cancelled.";
+
+            return false;
+        }
+
+        Volatile.Write(ref _disconnecting, 1);
+
+        _lastConnectionError = "";
+
+        // Detach the old session from the game.
+        Session = null!;
+
+        _pendingTrinkets = new ConcurrentDictionary<long, byte>();
+
+        _ = Task.Run(() =>
+            DisconnectCore(session, cursorFlush)
+        );
+
+        return true;
+    }
+
+    private static void DisconnectCore(
+    ArchipelagoSession session,
+    Task cursorFlush)
+    {
+        try
+        {
+            // Allow outstanding item progress to finish saving.
+            cursorFlush.GetAwaiter().GetResult();
+        }
+        catch (Exception ex)
+        {
+            Plugin.ModLog.LogWarning(
+                $"Server cursor flush failed: {ex.Message}"
+            );
+        }
+
+        try
+        {
+            session.Socket.DisconnectAsync()
+                .GetAwaiter().GetResult();
+
+            Plugin.ModLog.LogInfo(
+                "Disconnected from Archipelago."
+            );
+        }
+        catch (Exception ex)
+        {
+            Plugin.ModLog.LogWarning(
+                $"Disconnect failed: {ex.Message}"
+            );
+        }
+        finally
+        {
+            Volatile.Write(ref _disconnecting, 0);
+        }
+    }
+    internal static bool BeginConnect(
+        string server,
+        string game,
+        string slot,
+        string password,
+        int saveSlot,
+        bool autoConnect)
+    {
+        if (IsConnecting || IsDisconnecting)
+        {
+            return false;
+        }
+
+        if (Session != null)
+        {
+            _lastConnectionError =
+                "An existing session must be disconnected first.";
+
+            return false;
+        }
+
+        if (saveSlot <= 0)
+        {
+            _lastConnectionError = "Select a valid save slot.";
+            return false;
+        }
+
+        if (saveSlot != Plugin.APSaveSlot)
+        {
+            _lastConnectionError =
+                "Save slot switching is not implemented yet.";
+
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(server) ||
+            string.IsNullOrWhiteSpace(slot))
+        {
+            _lastConnectionError =
+                "Server address and player name are required.";
+
+            return false;
+        }
+
+        if (Interlocked.CompareExchange(
+            ref _connecting, 1, 0) != 0)
+        {
+            return false;
+        }
+
+        _lastConnectionError = "";
+
+        _ = Task.Run(() =>
+    ConnectCore(
+        server,
+        game,
+        slot,
+        password,
+        saveSlot,
+        autoConnect
+    )
+);
+
+        return true;
+    }
+
     internal static void LoadUpgradeMode(APRunData data)
     {
         UpgradeMode = data.UpgradeMode == APUpgradeMode.OsOnly
@@ -41,14 +207,20 @@ internal static class APClient
         );
     }
 
-    internal static void Connect(
-        string server, string game, string slot, string password)
+    private static void ConnectCore(
+    string server,
+    string game,
+    string slot,
+    string password,
+    int saveSlot,
+    bool autoConnect)
     {
         Plugin.ModLog.LogInfo($"Connecting to {server} as {slot}...");
+        ArchipelagoSession session = null!;
 
         try
         {
-            var session = ArchipelagoSessionFactory.CreateSession(server);
+            session = ArchipelagoSessionFactory.CreateSession(server);
             var pendingPermissions =
             new ConcurrentDictionary<string, int>();
             var pendingTrinkets = new ConcurrentDictionary<long, byte>();
@@ -68,6 +240,8 @@ internal static class APClient
 
             if (result is LoginFailure failure)
             {
+                _lastConnectionError =
+                    string.Join("; ", failure.Errors);
                 foreach (string error in failure.Errors)
                 {
                     Plugin.ModLog.LogError(error);
@@ -89,8 +263,6 @@ internal static class APClient
                     "Please generate a seed using the latest APWorld."
                 );
 
-                _ = session.Socket.DisconnectAsync();
-
                 return;
             }
 
@@ -107,7 +279,6 @@ internal static class APClient
                         "Invalid SCRAPSCRAP upgrade mode."
                     );
 
-                    _ = session.Socket.DisconnectAsync();
 
                     return;
                 }
@@ -119,7 +290,7 @@ internal static class APClient
                 session.RoomState.Seed,
                 success.Team,
                 success.Slot,
-                Plugin.APSaveSlot
+                saveSlot
             );
 
             string directory = Path.Combine(
@@ -130,12 +301,13 @@ internal static class APClient
             if (!APRunStore.TryBind(
                 identity, directory, out var data))
             {
+                _lastConnectionError =
+                    "The save binding could not be validated.";
                 Plugin.ModLog.LogWarning(
                     "Archipelago connection not activated: " +
                     "Save binding could not be validated."
                 );
 
-                _ = session.Socket.DisconnectAsync();
 
                 return;
             }
@@ -147,7 +319,6 @@ internal static class APClient
                     "Could not save AP upgrade mode."
                 );
 
-                _ = session.Socket.DisconnectAsync();
 
                 return;
             }
@@ -185,10 +356,77 @@ internal static class APClient
 
 
             Plugin.ModLog.LogInfo("Connected to Archipelago successfully!");
+            Interlocked.Exchange(
+                ref _pendingConnectionSettings,
+                (Action)(() =>
+                    Plugin.SaveConnectionSettings(
+                        server,
+                        game,
+                        slot,
+                        password,
+                        saveSlot,
+                        autoConnect
+                    )
+                )
+            );
         }
         catch (Exception ex)
         {
-            Plugin.ModLog.LogError($"Connection failed: {ex.Message}");
+            _lastConnectionError = ex.Message;
+
+            Plugin.ModLog.LogError(
+                $"Connection failed: {ex.Message}"
+            );
+        }
+        finally
+        {
+            // Close sessions that were never successfully activated.
+            try
+            {
+                if (session != null &&
+                    !ReferenceEquals(Session, session))
+                {
+                    session.Socket.DisconnectAsync()
+                        .GetAwaiter().GetResult();
+                }
+            }
+            catch (Exception ex)
+            {
+                Plugin.ModLog.LogWarning(
+                    $"Connection cleanup failed: {ex.Message}"
+                );
+            }
+            finally
+            {
+                Volatile.Write(ref _connecting, 0);
+            }
+        }
+    }
+
+    internal static void ProcessPendingConnectionSettings()
+    {
+        var save = Interlocked.Exchange(
+            ref _pendingConnectionSettings,
+            null!
+        );
+
+        if (save == null)
+        {
+            return;
+        }
+
+        try
+        {
+            save();
+        }
+        catch (Exception ex)
+        {
+            _lastConnectionError =
+                "Connected, but could not save connection settings.";
+
+            Plugin.ModLog.LogError(
+                $"Connection settings save failed: {ex.Message}"
+            );
         }
     }
     private static void OnItemReceived(

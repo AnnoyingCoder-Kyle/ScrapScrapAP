@@ -2,11 +2,12 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using ScrapScrapAP.Archipelago;
+using ScrapScrapAP.Patches;
 using BAP.SCRAP;
 
 namespace ScrapScrapAP.UI;
 
-public class APMenu : MonoBehaviour
+public partial class APMenu : MonoBehaviour
 {
   private bool _isOpen;
   private bool _hasInputFocus;
@@ -40,6 +41,13 @@ public class APMenu : MonoBehaviour
     }
 
     _isOpen = open;
+    _blockNativeUi = open;
+    _waitForMouseRelease = !open;
+    if (!open)
+    {
+      APMenuPausePatch.ReleasePause();
+      ClearConnectionTextFocus();
+    }
 
     Plugin.ModLog.LogInfo(
         $"AP Menu | Open: {_isOpen} | " +
@@ -64,56 +72,37 @@ public class APMenu : MonoBehaviour
     }
   }
 
-  private void OnGUI()
+  private static bool _blockNativeUi;
+  private static bool _waitForMouseRelease;
+  private static int _blockThroughFrame = -1;
+
+  internal static bool BlocksNativePointerInput
   {
-    if (!_isOpen)
+    get
     {
-      return;
-    }
+      if (_blockNativeUi)
+      {
+        return true;
+      }
 
-    const float width = 440f;
-    const float height = 160f;
+      if (_waitForMouseRelease)
+      {
+        var mouse = Mouse.current;
 
-    float x = (Screen.width - width) / 2f;
-    float y = (Screen.height - height) / 2f;
+        if (mouse != null &&
+            (mouse.leftButton.isPressed ||
+             mouse.rightButton.isPressed ||
+             mouse.middleButton.isPressed))
+        {
+          return true;
+        }
 
-    GUI.Box(
-        new Rect(x, y, width, height),
-        "SCRAPSCRAP | Archipelago"
-    );
+        _waitForMouseRelease = false;
+        _blockThroughFrame = Time.frameCount + 1;
+      }
 
-    var session = APClient.Session;
-
-    bool connected =
-        session != null &&
-        session.Socket.Connected;
-
-    GUI.Label(
-        new Rect(x + 20f, y + 35f, width - 40f, 25f),
-        $"Connection: {(connected ? "Connected" : "Disconnected")}"
-    );
-
-    GUI.Label(
-        new Rect(x + 20f, y + 60f, width - 40f, 25f),
-        $"Configured save slot: {Plugin.APSaveSlot}"
-    );
-
-    GUI.Label(
-        new Rect(x + 20f, y + 85f, width - 40f, 25f),
-        $"Archipelago save: {(APSaveState.IsActive ? "Active" : "Inactive")}"
-    );
-
-    GUI.Label(
-    new Rect(x + 20f, y + 120f, width - 155f, 25f),
-    $"Press {Plugin.MenuKey.Value} to close"
-);
-
-    if (GUI.Button(
-        new Rect(x + width - 105f, y + 120f, 85f, 25f),
-        "Close"
-    ))
-    {
-      SetMenuOpen(false);
+      return Time.frameCount <= _blockThroughFrame;
     }
   }
+  internal static bool IsOpen => _blockNativeUi;
 }
