@@ -25,4 +25,13 @@ internal static class UpgradePermissions
             $"Permission updated: {upgradeId} | Level {level}"
         );
     }
+
+    internal static void Clear()
+    {
+        AllowedLevels.Clear();
+
+        Plugin.ModLog.LogInfo(
+            "Previous AP upgrade permissions cleared."
+        );
+    }
 }

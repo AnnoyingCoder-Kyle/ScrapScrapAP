@@ -34,6 +34,11 @@ internal static class APClient
         get; private set;
     } = APUpgradeMode.ProgressivePermission;
 
+    private static int _replacementRequiredSlot;
+
+    internal static int ReplacementRequiredSlot =>
+        Volatile.Read(ref _replacementRequiredSlot);
+
     private static int _connecting;
 
     private static volatile string _lastConnectionError = "";
@@ -136,7 +141,8 @@ internal static class APClient
         string slot,
         string password,
         int saveSlot,
-        bool autoConnect)
+        bool autoConnect,
+        bool replaceBinding = false)
     {
         if (IsConnecting || IsDisconnecting)
         {
@@ -151,16 +157,28 @@ internal static class APClient
             return false;
         }
 
-        if (saveSlot <= 0)
+        if (!MainMenu.IsShowingMenu ||
+            GameSave.IsRestoring)
         {
-            _lastConnectionError = "Select a valid save slot.";
+            _lastConnectionError =
+                "Return to the main menu before connecting.";
+
             return false;
         }
 
-        if (saveSlot != Plugin.APSaveSlot)
+        if (saveSlot < 1 || saveSlot > SaveSlots.COUNT)
         {
             _lastConnectionError =
-                "Save slot switching is not implemented yet.";
+                $"Select a save slot from 1 to {SaveSlots.COUNT}.";
+
+            return false;
+        }
+
+        if (replaceBinding &&
+            ReplacementRequiredSlot != saveSlot)
+        {
+            _lastConnectionError =
+                "Connect normally before requesting replacement.";
 
             return false;
         }
@@ -181,19 +199,56 @@ internal static class APClient
         }
 
         _lastConnectionError = "";
+        Volatile.Write(ref _replacementRequiredSlot, 0);
 
         _ = Task.Run(() =>
-    ConnectCore(
-        server,
-        game,
-        slot,
-        password,
-        saveSlot,
-        autoConnect
-    )
+            ConnectCore(
+                server,
+                game,
+                slot,
+                password,
+                saveSlot,
+                autoConnect,
+                replaceBinding
+            )
 );
 
         return true;
+    }
+
+    private static bool HasNativeSave(int saveSlot)
+    {
+        // SCRAPSCRAP uses zero-based slot indexes.
+        int index = saveSlot - 1;
+
+        if (GameSave.HasSave(index))
+        {
+            return true;
+        }
+
+        // Also protect unreadable or damaged save files.
+        string path = GameSave.SlotPath(index);
+
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            throw new InvalidOperationException(
+                "Unable to determine the native save path."
+            );
+        }
+
+        try
+        {
+            File.GetAttributes(path);
+            return true;
+        }
+        catch (FileNotFoundException)
+        {
+            return false;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return false;
+        }
     }
 
     internal static void LoadUpgradeMode(APRunData data)
@@ -213,10 +268,12 @@ internal static class APClient
     string slot,
     string password,
     int saveSlot,
-    bool autoConnect)
+    bool autoConnect,
+    bool replaceBinding)
     {
         Plugin.ModLog.LogInfo($"Connecting to {server} as {slot}...");
         ArchipelagoSession session = null!;
+        bool queuedForActivation = false;
 
         try
         {
@@ -298,68 +355,57 @@ internal static class APClient
                 "ScrapScrapAP"
             );
 
-            if (!APRunStore.TryBind(
-                identity, directory, out var data))
+            if (!APRunStore.TryPrepareBinding(
+                identity,
+                directory,
+                out var data,
+                out bool existingBinding,
+                out var previousBinding))
             {
                 _lastConnectionError =
                     "The save binding could not be validated.";
-                Plugin.ModLog.LogWarning(
-                    "Archipelago connection not activated: " +
-                    "Save binding could not be validated."
-                );
-
 
                 return;
             }
+
+            if (previousBinding != null &&
+                !replaceBinding)
+            {
+                Volatile.Write(
+                    ref _replacementRequiredSlot,
+                    saveSlot
+                );
+
+                _lastConnectionError =
+                    $"Save slot {saveSlot} belongs to another AP run. " +
+                    "Replace its binding to start a new run.";
+
+                Plugin.ModLog.LogWarning(
+                    _lastConnectionError
+                );
+
+                return;
+            }
+
             data.UpgradeMode = upgradeMode;
 
-            if (!APRunStore.TrySave(data, directory))
-            {
-                Plugin.ModLog.LogError(
-                    "Could not save AP upgrade mode."
-                );
-
-
-                return;
-            }
-
-            LoadUpgradeMode(data);
-
-            RunIdentity = identity;
-            RunData = data;
-            GoalSettings = goalSettings;
+            // Read the server's one-time reward cursor.
             APOneTimeItems.Load(session, data);
-            Session = session;
-            _pendingTrinkets = pendingTrinkets;
 
-            // Process permissions received during login.
-            GameThreadQueue.Enqueue(() =>
-                ApplyPendingPermissions(
-                    session,
-                    pendingPermissions
-                )
-            );
-
-            Plugin.ModLog.LogInfo(
-                $"AP Run validated | Seed: {identity.Seed} | " +
-                $"Team: {identity.Team} | " +
-                $"Player: {identity.PlayerSlot} | " +
-                $"Save Slot: {identity.SaveSlot}"
-            );
-
-            Plugin.ModLog.LogInfo(
-                $"AP Goal: {GoalSettings.Mode} | " +
-                $"Required Trinkets: {GoalSettings.RequiredTrinkets}"
-            );
-
-
-
-
-            Plugin.ModLog.LogInfo("Connected to Archipelago successfully!");
+            // Request activation on the game's main thread.
             Interlocked.Exchange(
                 ref _pendingConnectionSettings,
-                (Action)(() =>
-                    Plugin.SaveConnectionSettings(
+                (Action)(() => ActivateConnection(
+                    session,
+                    identity,
+                    data,
+                    goalSettings,
+                    pendingPermissions,
+                    pendingTrinkets,
+                    existingBinding,
+                    previousBinding,
+                    directory,
+                    () => Plugin.SaveConnectionSettings(
                         server,
                         game,
                         slot,
@@ -367,8 +413,10 @@ internal static class APClient
                         saveSlot,
                         autoConnect
                     )
-                )
+                ))
             );
+
+            queuedForActivation = true;
         }
         catch (Exception ex)
         {
@@ -384,7 +432,7 @@ internal static class APClient
             try
             {
                 if (session != null &&
-                    !ReferenceEquals(Session, session))
+                    !queuedForActivation)
                 {
                     session.Socket.DisconnectAsync()
                         .GetAwaiter().GetResult();
@@ -400,6 +448,160 @@ internal static class APClient
             {
                 Volatile.Write(ref _connecting, 0);
             }
+        }
+    }
+
+    private static void ActivateConnection(
+    ArchipelagoSession session,
+    APRunIdentity identity,
+    APRunData data,
+    APGoalSettings goalSettings,
+    ConcurrentDictionary<string, int> pendingPermissions,
+    ConcurrentDictionary<long, byte> pendingTrinkets,
+    bool existingBinding,
+    APRunData previousBinding,
+    string directory,
+    Action saveSettings)
+    {
+        try
+        {
+            if (!MainMenu.IsShowingMenu ||
+                GameSave.IsRestoring)
+            {
+                throw new InvalidOperationException(
+                    "Return to the main menu and reconnect."
+                );
+            }
+
+            if (!session.Socket.Connected)
+            {
+                throw new InvalidOperationException(
+                    "The server connection was lost."
+                );
+            }
+
+            // Refuse to assign an existing vanilla save
+            // to a brand-new AP binding.
+            if (!existingBinding &&
+                HasNativeSave(identity.SaveSlot))
+            {
+                if (previousBinding != null)
+                {
+                    Volatile.Write(
+                        ref _replacementRequiredSlot,
+                        identity.SaveSlot
+                    );
+                }
+
+                throw new InvalidOperationException(
+                    "The selected slot still contains a game save. " +
+                    "Clear it using SCRAPSCRAP's save menu, " +
+                    "or select another slot."
+                );
+            }
+
+            // Save the validated binding.
+            bool bindingSaved;
+
+            if (previousBinding != null)
+            {
+                bindingSaved = APRunStore.TryReplaceBinding(
+                    data,
+                    previousBinding,
+                    directory
+                );
+            }
+            else
+            {
+                bindingSaved = APRunStore.TrySave(
+                    data,
+                    directory,
+                    overwrite: existingBinding
+                );
+            }
+
+            if (!bindingSaved)
+            {
+                throw new InvalidOperationException(
+                    "Could not save the AP binding."
+                );
+            }
+
+            APSaveState.MarkNotReady(
+                "Activating AP connection"
+            );
+
+            // Remove permissions from a different run.
+            if (RunData == null ||
+                !RunData.Matches(identity))
+            {
+                UpgradePermissions.Clear();
+            }
+
+            // Restore ownership for the selected run.
+            TrinketRewards.LoadReceived(data);
+            LoadUpgradeMode(data);
+
+            RunIdentity = identity;
+            RunData = data;
+            GoalSettings = goalSettings;
+
+            _pendingTrinkets = pendingTrinkets;
+            _nextTrinketAttempt = 0;
+
+            Plugin.SetActiveAPSaveSlot(identity.SaveSlot);
+
+            // Publish the activated connection last.
+            Session = session;
+        }
+        catch (Exception ex)
+        {
+            _lastConnectionError = ex.Message;
+
+            Plugin.ModLog.LogWarning(
+                $"AP activation refused: {ex.Message}"
+            );
+
+            Volatile.Write(ref _disconnecting, 1);
+
+            _ = Task.Run(() =>
+                DisconnectCore(session, Task.CompletedTask)
+            );
+
+            return;
+        }
+
+        // Apply permissions when the game is ready.
+        GameThreadQueue.Enqueue(() =>
+            ApplyPendingPermissions(
+                session,
+                pendingPermissions
+            )
+        );
+
+        Plugin.ModLog.LogInfo(
+            $"AP Run validated | Seed: {identity.Seed} | " +
+            $"Team: {identity.Team} | " +
+            $"Player: {identity.PlayerSlot} | " +
+            $"Save Slot: {identity.SaveSlot}"
+        );
+
+        Plugin.ModLog.LogInfo(
+            "Connected to Archipelago successfully!"
+        );
+
+        try
+        {
+            saveSettings();
+        }
+        catch (Exception ex)
+        {
+            _lastConnectionError =
+                "Connected, but could not save connection settings.";
+
+            Plugin.ModLog.LogError(
+                $"Connection settings save failed: {ex.Message}"
+            );
         }
     }
 

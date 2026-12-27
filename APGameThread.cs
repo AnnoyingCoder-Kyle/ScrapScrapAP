@@ -15,6 +15,7 @@ public class APGameThread : MonoBehaviour
 
   private void Update()
   {
+    Plugin.TryAutoConnect();
     APClient.ProcessPendingConnectionSettings();
     CleanupTracker.Poll();
     APGoalTracker.CheckGoal();

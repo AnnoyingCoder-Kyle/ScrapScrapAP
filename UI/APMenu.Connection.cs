@@ -28,12 +28,13 @@ public partial class APMenu
         ClearConnectionTextFocus();
     }
 
-    private void ConnectUsingDraft()
+    private void ConnectUsingDraft(
+        bool replaceBinding = false)
     {
         if (!int.TryParse(
             _draftSaveSlot, out int saveSlot))
         {
-            return;
+            saveSlot = 0;
         }
 
         ClearConnectionTextFocus();
@@ -44,7 +45,8 @@ public partial class APMenu
             _draftPlayer.Trim(),
             _draftPassword,
             saveSlot,
-            _draftAutoConnect
+            _draftAutoConnect,
+            replaceBinding
         );
     }
 
@@ -72,6 +74,17 @@ public partial class APMenu
         : connected
             ? "Connected"
             : "Disconnected";
+
+        GUI.Label(
+            new Rect(
+                rect.x + 15f,
+                rect.y + 45f,
+                rect.width - 30f,
+                30f
+            ),
+            $"Status: {status}",
+            _textStyle
+        );
 
         bool previousEnabled = GUI.enabled;
 
@@ -133,6 +146,11 @@ public partial class APMenu
 
         try
         {
+            GUI.enabled =
+                previousConnectEnabled &&
+                canEdit &&
+                !APClient.IsConnecting &&
+                !APClient.IsDisconnecting;
             string connectionButtonText = session == null
     ? "Connect"
     : "Disconnect";
@@ -155,6 +173,23 @@ public partial class APMenu
                 else
                 {
                     APClient.BeginDisconnect();
+                }
+            }
+            if (session == null &&
+    int.TryParse(_draftSaveSlot, out int requestedSlot) &&
+    requestedSlot > 0 &&
+    APClient.ReplacementRequiredSlot == requestedSlot)
+            {
+                if (GUI.Button(
+                    new Rect(
+                        rect.x + 295f,
+                        rect.y + 285f,
+                        215f,
+                        35f
+                    ),
+                    $"Replace AP binding ({requestedSlot})"))
+                {
+                    ConnectUsingDraft(true);
                 }
             }
         }

@@ -6,13 +6,17 @@ namespace ScrapScrapAP.Archipelago;
 
 internal static class APRunStore
 {
-  internal static bool TryBind(
-      APRunIdentity identity,
-      string directory,
-      out APRunData data)
-
+  internal static bool TryPrepareBinding(
+    APRunIdentity identity,
+    string directory,
+    out APRunData data,
+    out bool existingBinding,
+    out APRunData previousBinding)
   {
+    existingBinding = false;
+    previousBinding = null!;
     data = null!;
+    existingBinding = false;
 
     if (identity.SaveSlot <= 0 ||
         string.IsNullOrWhiteSpace(identity.Seed))
@@ -20,94 +24,121 @@ internal static class APRunStore
       return false;
     }
 
-    try
+    string path = Path.Combine(
+        directory,
+        $"slot-{identity.SaveSlot}.json"
+    );
+
+    if (File.Exists(path))
     {
-      Directory.CreateDirectory(directory);
-
-      string path = Path.Combine(
+      if (!TryLoadForSlot(
+          identity.SaveSlot,
           directory,
-          $"slot-{identity.SaveSlot}.json"
-      );
-
-      if (File.Exists(path))
+          out var existing))
       {
-        var existing = JsonSerializer.Deserialize<
-            APRunData
-        >(File.ReadAllText(path));
+        return false;
+      }
 
-        if (existing == null ||
-            existing.SchemaVersion != 1)
-        {
-          Plugin.ModLog.LogError(
-              "Invalid AP save data."
-          );
-
-          return false;
-        }
-
-        if (!existing.Matches(identity))
-        {
-          Plugin.ModLog.LogWarning(
-              "AP binding refused: " +
-              "This save belongs to another run."
-          );
-
-          return false;
-        }
-
+      if (existing.Matches(identity))
+      {
+        existingBinding = true;
         data = existing;
-
-        Plugin.ModLog.LogInfo(
-            $"Existing AP binding loaded: {path}"
-        );
 
         return true;
       }
 
-      var created = new APRunData
-      {
-        Seed = identity.Seed,
-        Team = identity.Team,
-        PlayerSlot = identity.PlayerSlot,
-        SaveSlot = identity.SaveSlot
-      };
+      // Remember the existing binding.
+      // Do not overwrite it yet.
+      previousBinding = existing;
+    }
 
-      string json = JsonSerializer.Serialize(
-          created,
-          new JsonSerializerOptions
-          {
-            WriteIndented = true
-          }
+    // Prepare a new binding in memory only.
+    data = new APRunData
+    {
+      Seed = identity.Seed,
+      Team = identity.Team,
+      PlayerSlot = identity.PlayerSlot,
+      SaveSlot = identity.SaveSlot
+    };
+
+    return true;
+  }
+
+  internal static bool TryReplaceBinding(
+    APRunData newData,
+    APRunData previousBinding,
+    string directory)
+  {
+    try
+    {
+      var previousIdentity = new APRunIdentity(
+          previousBinding.Seed,
+          previousBinding.Team,
+          previousBinding.PlayerSlot,
+          previousBinding.SaveSlot
       );
 
-      string temporaryPath = path + ".tmp";
+      // Ensure the original binding has not changed.
+      if (!TryLoadForSlot(
+          newData.SaveSlot,
+          directory,
+          out var current) ||
+          !current.Matches(previousIdentity))
+      {
+        return false;
+      }
 
-      File.WriteAllText(temporaryPath, json);
+      string path = Path.Combine(
+          directory,
+          $"slot-{newData.SaveSlot}.json"
+      );
 
-      // Don't overwrite an existing binding.
-      File.Move(temporaryPath, path);
+      string backupDirectory = Path.Combine(
+          directory,
+          "Backups"
+      );
 
-      data = created;
+      Directory.CreateDirectory(backupDirectory);
+
+      string backupPath = Path.Combine(
+          backupDirectory,
+          $"slot-{newData.SaveSlot}-" +
+          $"{DateTime.UtcNow:yyyyMMdd-HHmmss}-" +
+          $"{Guid.NewGuid():N}.json"
+      );
+
+      // Copy the old binding before replacing it.
+      File.Copy(path, backupPath, false);
 
       Plugin.ModLog.LogInfo(
-          $"Created AP binding: {path}"
+          $"Previous AP binding backed up: {backupPath}"
       );
 
-      return true;
+      return TrySave(
+          newData,
+          directory,
+          overwrite: true
+      );
     }
     catch (Exception ex)
     {
       Plugin.ModLog.LogError(
-          $"AP storage error: {ex}"
+          $"AP binding replacement failed: {ex.Message}"
       );
 
       return false;
     }
   }
-  internal static bool TrySave(APRunData data, string directory)
+
+  internal static bool TrySave(
+    APRunData data,
+    string directory,
+    bool overwrite = true)
   {
     try
     {
+      Directory.CreateDirectory(directory);
+
       string path = Path.Combine(
           directory,
           $"slot-{data.SaveSlot}.json"
@@ -125,7 +156,7 @@ internal static class APRunStore
 
       File.WriteAllText(tempPath, json);
 
-      File.Move(tempPath, path, true);
+      File.Move(tempPath, path, overwrite);
 
       return true;
     }

@@ -5,6 +5,8 @@ using BepInEx.Logging;
 
 namespace ScrapScrapAP;
 
+using BAP.SCRAP;
+
 using System.Threading.Tasks;
 using ScrapScrapAP.Archipelago;
 using ScrapScrapAP.Data;
@@ -35,6 +37,8 @@ public class Plugin : BasePlugin
 
     private static ConfigFile _connectionConfig = null!;
 
+    private static bool _autoConnectPending;
+
     internal static ConfigEntry<string> GameSetting
     {
         get; private set;
@@ -51,6 +55,15 @@ public class Plugin : BasePlugin
     } = null!;
 
     internal static int APSaveSlot { get; private set; }
+
+    internal static void SetActiveAPSaveSlot(int saveSlot)
+    {
+        APSaveSlot = saveSlot;
+
+        ModLog.LogInfo(
+            $"Active Archipelago save slot: {saveSlot}"
+        );
+    }
 
     internal static ConfigEntry<Key> MenuKey
     {
@@ -165,6 +178,11 @@ public class Plugin : BasePlugin
             TrinketRewards.LoadReceived(savedRun);
             APClient.LoadUpgradeMode(savedRun);
         }
+        else
+        {
+            // No valid AP binding exists yet.
+            APSaveSlot = 0;
+        }
 
         Harmony harmony = new Harmony("scrapscrap.archipelago");
         harmony.PatchAll();
@@ -173,22 +191,28 @@ public class Plugin : BasePlugin
 
         Log.LogInfo("ScrapScrap Archipelago Patches loaded!");
 
-        if (AutoConnectSetting.Value)
-        {
-            string server = ServerSetting.Value;
-            string game = GameSetting.Value;
-            string slot = PlayerSetting.Value;
-            string password = PasswordSetting.Value;
+        _autoConnectPending = AutoConnectSetting.Value;
+    }
 
-            APClient.BeginConnect(
-                server,
-                game,
-                slot,
-                password,
-                APSaveSlot,
-                AutoConnectSetting.Value
-            );
+    internal static void TryAutoConnect()
+    {
+        if (!_autoConnectPending ||
+            !MainMenu.IsShowingMenu ||
+            GameSave.IsRestoring)
+        {
+            return;
         }
+
+        _autoConnectPending = false;
+
+        APClient.BeginConnect(
+            ServerSetting.Value,
+            GameSetting.Value,
+            PlayerSetting.Value,
+            PasswordSetting.Value,
+            SaveSlotSetting.Value,
+            AutoConnectSetting.Value
+        );
     }
 
 }
