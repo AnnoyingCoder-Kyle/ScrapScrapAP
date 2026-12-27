@@ -11,90 +11,90 @@ namespace ScrapScrapAP.Patches;
 )]
 internal static class StaticInterferencePatch
 {
-  private const float TrapIntensity = 0.8f;
+    private const float TrapIntensity = 0.8f;
 
-  private static PlayerFaintWarningView _affectedView = null!;
-  private static float _naturalIntensity;
-  private static bool _writingOverride;
+    private static PlayerFaintWarningView _affectedView = null!;
+    private static float _naturalIntensity;
+    private static bool _writingOverride;
 
-  [HarmonyPostfix]
-  private static void Postfix(PlayerFaintWarningView __instance)
-  {
-    if (!TrapRewards.IsStaticInterferenceActive())
+    [HarmonyPostfix]
+    private static void Postfix(PlayerFaintWarningView __instance)
     {
-      // Restore the genuine battery warning.
-      if (_affectedView == __instance)
-      {
-        WriteIntensity(__instance, _naturalIntensity);
-        _affectedView = null!;
-      }
+        if (!TrapRewards.IsStaticInterferenceActive())
+        {
+            // Restore the genuine battery warning.
+            if (_affectedView == __instance)
+            {
+                WriteIntensity(__instance, _naturalIntensity);
+                _affectedView = null!;
+            }
 
-      return;
+            return;
+        }
+
+        // Preserve genuine low-battery warnings even if they are stronger than the trap.
+        if (_affectedView != __instance)
+        {
+            _affectedView = __instance;
+            _naturalIntensity = __instance.Intensity;
+        }
+
+        WriteIntensity(
+                __instance,
+                Mathf.Max(_naturalIntensity, TrapIntensity)
+        );
+
+        TrapRewards.ReportStaticInterference();
     }
 
-    // Remember the original intensity.
-    if (_affectedView != __instance)
+    internal static void CaptureGameIntensity(
+            PlayerFaintWarningView view,
+            ref float intensity
+    )
     {
-      _affectedView = __instance;
-      _naturalIntensity = __instance.Intensity;
+        // Ignore changes made by our own patch.
+        if (_writingOverride)
+        {
+            return;
+        }
+
+        if (TrapRewards.IsStaticInterferenceActive())
+        {
+            _affectedView = view;
+            _naturalIntensity = intensity;
+
+            intensity = Mathf.Max(
+                    intensity,
+                    TrapIntensity
+            );
+        }
+        else if (_affectedView == view)
+        {
+            _naturalIntensity = intensity;
+        }
     }
 
-    WriteIntensity(
-        __instance,
-        Mathf.Max(_naturalIntensity, TrapIntensity)
-    );
-
-    TrapRewards.ReportStaticInterference();
-  }
-
-  internal static void CaptureGameIntensity(
-      PlayerFaintWarningView view,
-      ref float intensity
-  )
-  {
-    // Ignore changes made by our own patch.
-    if (_writingOverride)
+    private static void WriteIntensity(
+            PlayerFaintWarningView view,
+            float intensity
+    )
     {
-      return;
-    }
+        if (Mathf.Approximately(view.Intensity, intensity))
+        {
+            return;
+        }
 
-    if (TrapRewards.IsStaticInterferenceActive())
-    {
-      _affectedView = view;
-      _naturalIntensity = intensity;
+        _writingOverride = true;
 
-      intensity = Mathf.Max(
-          intensity,
-          TrapIntensity
-      );
+        try
+        {
+            view.Intensity = intensity;
+        }
+        finally
+        {
+            _writingOverride = false;
+        }
     }
-    else if (_affectedView == view)
-    {
-      _naturalIntensity = intensity;
-    }
-  }
-
-  private static void WriteIntensity(
-      PlayerFaintWarningView view,
-      float intensity
-  )
-  {
-    if (Mathf.Approximately(view.Intensity, intensity))
-    {
-      return;
-    }
-
-    _writingOverride = true;
-
-    try
-    {
-      view.Intensity = intensity;
-    }
-    finally
-    {
-      _writingOverride = false;
-    }
-  }
 }
 
 [HarmonyPatch(
@@ -104,15 +104,15 @@ internal static class StaticInterferencePatch
 )]
 internal static class StaticInterferenceIntensityPatch
 {
-  [HarmonyPrefix]
-  private static void Prefix(
-      PlayerFaintWarningView __instance,
-      ref float __0
-  )
-  {
-    StaticInterferencePatch.CaptureGameIntensity(
-        __instance,
-        ref __0
-    );
-  }
+    [HarmonyPrefix]
+    private static void Prefix(
+            PlayerFaintWarningView __instance,
+            ref float __0
+    )
+    {
+        StaticInterferencePatch.CaptureGameIntensity(
+                __instance,
+                ref __0
+        );
+    }
 }

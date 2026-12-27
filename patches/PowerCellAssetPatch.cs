@@ -17,6 +17,7 @@ internal static class PowerCellAssetPatch
     private static void Postfix(
         LevelScrapBuildBehaviour __instance)
     {
+        // Re-resolve the native asset when the level is built; never ship a game asset.
         PowerCellAsset = null!;
 
         try

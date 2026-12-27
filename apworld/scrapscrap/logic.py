@@ -1,19 +1,16 @@
-# Each entry contains:
-# Maximum distance, required Battery purchases, required Damage purchases.
+"""Provisional Alpha exploration and tower requirements.
+
+Distances are measured from the native home spawn in game units. Each band
+contains a maximum distance, required Battery purchases and required Damage
+purchases. These are conservative estimates, not exact battery simulations.
+"""
 
 RAM_PER_PUZZLE = 2
-
 DISCS_PER_PUZZLE = 2
 DISCS_PER_SAFE = 4
 
-OS_RAM_COSTS = (
-    2,  # OS Level 2
-    2,  # OS Level 3
-    4,  # OS Level 4
-    4,  # OS Level 5
-    5,  # OS Level 6
-    6,  # OS Level 7
-)
+# Costs of advancing from OS 1 through OS 7.
+OS_RAM_COSTS = (2, 2, 4, 4, 5, 6)
 
 EXPLORATION_BANDS = {
     "puzzle": [
@@ -24,7 +21,6 @@ EXPLORATION_BANDS = {
         (140, 6, 0),
         (float("inf"), 8, 0),
     ],
-
     "relic": [
         (45, 2, 0),
         (65, 3, 0),
@@ -33,7 +29,6 @@ EXPLORATION_BANDS = {
         (140, 8, 0),
         (float("inf"), 10, 0),
     ],
-
     "safe": [
         (55, 3, 2),
         (75, 4, 2),
@@ -44,26 +39,18 @@ EXPLORATION_BANDS = {
     ],
 }
 
-LOCATION_OVERRIDES = {
-    # Individual location requirements go here.
-}
+# Exceptions to distance-based logic can use a native game ID, for example:
+# "<game_id>": {"battery": 3, "damage": 2}
+LOCATION_OVERRIDES = {}
 
-CUBES_PER_POWER_CELL = 3
-
+# Used in generation logic only. The client computes cleanup from the game's
+# actual LevelCleanup data instead of this estimate.
 TOWER_LOGIC_TARGET = 26000
 
 TOWER_REQUIREMENTS = (
     (80, {}),
-
-    (700, {
-        "battery": 2,
-        "damage": 2,
-    }),
-
-    (2000, {
-        "battery": 4,
-        "damage": 3,
-    }),
+    (700, {"battery": 2, "damage": 2}),
+    (2000, {"battery": 4, "damage": 3}),
 )
 
 
@@ -72,9 +59,8 @@ def get_tower_requirements(cubes):
         if cubes <= maximum_cubes:
             return requirements
 
+    # Larger cube targets use the conservative late-game rule in the world.
     return None
-
-
 
 
 def get_exploration_requirements(location):
@@ -83,18 +69,9 @@ def get_exploration_requirements(location):
     if game_id in LOCATION_OVERRIDES:
         return LOCATION_OVERRIDES[game_id]
 
-    location_type = location["type"]
     distance = location["distance_3d"]
-
-    for max_distance, battery, damage in EXPLORATION_BANDS[
-        location_type
-    ]:
+    for max_distance, battery, damage in EXPLORATION_BANDS[location["type"]]:
         if distance <= max_distance:
-            return {
-                "battery": battery,
-                "damage": damage,
-            }
+            return {"battery": battery, "damage": damage}
 
-    raise ValueError(
-        f"No exploration rule for {location['name']}"
-    )
+    raise ValueError(f"No exploration rule for {location['name']}")

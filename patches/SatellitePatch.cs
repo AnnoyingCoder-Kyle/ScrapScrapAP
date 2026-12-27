@@ -26,7 +26,7 @@ internal static class SatellitePatch
         int current = GameSave.SignalDownloads;
 
         Plugin.ModLog.LogInfo(
-            $"Satellite goal diagnostic | Previous: {__state} | " +
+            $"Satellite download | Previous: {__state} | " +
             $"Current: {current}"
         );
 

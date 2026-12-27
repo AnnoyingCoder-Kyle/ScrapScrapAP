@@ -1,0 +1,19 @@
+# Generated .NET output
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Python cache and local Python environment
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local release packages and configuration
+release/
+*.apworld
+*.cfg
+LogOutput.log
+slot-*.json
+Backups/

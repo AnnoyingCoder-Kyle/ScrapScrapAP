@@ -1,14 +1,10 @@
 using System;
-using System.IO;
 using System.Threading.Tasks;
-
 using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.Enums;
-
 using BAP.SCRAP;
-using UnityEngine;
 using Unity.Entities;
-
+using UnityEngine;
 using ScrapScrapAP.Data;
 using ScrapScrapAP.Rewards;
 using ScrapScrapAP.UI;
@@ -17,468 +13,375 @@ namespace ScrapScrapAP.Archipelago;
 
 internal static class APOneTimeItems
 {
-  private const string CursorKey =
-      "scrapscrap_one_time_cursor_v1";
+    // The key is scoped to an AP player slot on its server, allowing sequential
+    // async takeovers on another machine without replaying old filler and traps.
+    private const string CursorKey = "scrapscrap_one_time_cursor_v1";
+    private const int MaxEffectAttempts = 30;
 
-  private static volatile DeliveryState _state = null!;
+    private static volatile DeliveryState _state = null!;
+    private static float _nextPollTime;
 
-  private static float _nextPollTime;
-
-  private const int MaxEffectAttempts = 30;
-
-  private static bool IsKnownOptionalEffect(long itemId)
-  {
-    return itemId == OneTimeItemData.PowerCell ||
-           itemId == OneTimeItemData.BatteryRefill ||
-           itemId == OneTimeItemData.ScrapSpillTrap ||
-           itemId == OneTimeItemData.SuperJumpTrap ||
-           itemId == OneTimeItemData.StaticInterferenceTrap;
-  }
-
-  private static bool CanCountFailedAttempt()
-  {
-    if (!APSaveState.IsActive || GameSave.IsRestoring)
+    private sealed class DeliveryState
     {
-      return false;
+        internal readonly ArchipelagoSession Session;
+        internal readonly APRunData Data;
+
+        // Each cursor is an index in the entire incoming item history.
+        internal int NextIndex;
+        internal int SavedIndex;
+        internal int ServerIndex;
+        internal Task<int> ServerUpdate = null!;
+
+        internal bool HistoryWarning;
+        internal long LastUnknownId = long.MinValue;
+        internal int FailedItemIndex = -1;
+        internal int FailedAttempts;
+
+        internal DeliveryState(ArchipelagoSession session, APRunData data, int serverIndex)
+        {
+            Session = session;
+            Data = data;
+            SavedIndex = data.OneTimeItemCursor;
+            ServerIndex = serverIndex;
+
+            // Use the furthest persisted cursor, not a fresh zero, on reconnect.
+            NextIndex = Math.Max(SavedIndex, ServerIndex);
+        }
     }
 
-    var world = World.DefaultGameObjectInjectionWorld;
-
-    if (world == null || !world.IsCreated)
+    // Called by the network worker before the main thread accepts the connection.
+    internal static bool TryLoad(ArchipelagoSession session, APRunData data)
     {
-      return false;
-    }
+        _state = null!;
 
-    EntityManager em = world.EntityManager;
-
-    if (!PlayerLocal.TryGetEntity(em, out Entity player))
-    {
-      return false;
-    }
-
-    if (!em.Exists(player) ||
-        !em.HasComponent<PlayerOxygen>(player))
-    {
-      return false;
-    }
-
-    var oxygen = em.GetComponentData<PlayerOxygen>(player);
-
-    return !oxygen.IsFaintPending;
-  }
-
-  private static bool ShouldSkipFailedEffect(
-    DeliveryState state,
-    long itemId
-)
-  {
-    if (!IsKnownOptionalEffect(itemId) ||
-        !CanCountFailedAttempt())
-    {
-      return false;
-    }
-
-    // Reset the counter when processing a different item.
-    if (state.FailedItemIndex != state.NextIndex)
-    {
-      state.FailedItemIndex = state.NextIndex;
-      state.FailedAttempts = 0;
-    }
-
-    state.FailedAttempts++;
-
-    if (state.FailedAttempts == 1)
-    {
-      Plugin.ModLog.LogWarning(
-          $"Retrying optional AP effect: {itemId}"
-      );
-    }
-
-    if (state.FailedAttempts < MaxEffectAttempts)
-    {
-      return false;
-    }
-
-    Plugin.ModLog.LogWarning(
-        $"Skipping optional AP effect {itemId} " +
-        $"after {state.FailedAttempts} failed attempts."
-    );
-
-    return true;
-  }
-
-  private sealed class DeliveryState
-  {
-    public int FailedItemIndex = -1;
-    public int FailedAttempts;
-
-    internal readonly ArchipelagoSession Session;
-    internal readonly APRunData Data;
-
-    internal int NextIndex;
-    internal int SavedIndex;
-    internal int ServerIndex;
-
-    internal Task<int> ServerUpdate = null!;
-
-    internal bool HistoryWarning;
-    internal long LastUnknownId = long.MinValue;
-
-    internal DeliveryState(
-        ArchipelagoSession session,
-        APRunData data,
-        int serverIndex)
-    {
-      Session = session;
-      Data = data;
-
-      SavedIndex = data.OneTimeItemCursor;
-      ServerIndex = serverIndex;
-
-      NextIndex = Math.Max(
-          SavedIndex,
-          ServerIndex
-      );
-    }
-  }
-
-  internal static bool TryPrepareDisconnect(
-    ArchipelagoSession session,
-    out Task cursorFlush)
-  {
-    cursorFlush = Task.CompletedTask;
-
-    var state = _state;
-
-    if (state == null ||
-        !ReferenceEquals(state.Session, session))
-    {
-      return true;
-    }
-
-    // Ensure all processed items are saved locally.
-    if (state.SavedIndex != state.NextIndex)
-    {
-      state.Data.OneTimeItemCursor = state.NextIndex;
-
-      string directory = Path.Combine(
-          BepInEx.Paths.ConfigPath,
-          "ScrapScrapAP"
-      );
-
-      if (!APRunStore.TrySave(state.Data, directory))
-      {
-        return false;
-      }
-
-      state.SavedIndex = state.NextIndex;
-    }
-
-    int target = state.NextIndex;
-    int confirmed = state.ServerIndex;
-    var pending = state.ServerUpdate;
-
-    // Stop further item delivery for this session.
-    _state = null!;
-
-    // Finish saving the server cursor in the background.
-    cursorFlush = Task.Run(() =>
-    {
-      if (pending != null)
-      {
         try
         {
-          confirmed = pending.GetAwaiter().GetResult();
+            session.DataStorage[Scope.Slot, CursorKey].Initialize(0);
+            int serverIndex = session.DataStorage[Scope.Slot, CursorKey].To<int>();
+
+            if (serverIndex < 0 || data.OneTimeItemCursor < 0)
+            {
+                throw new InvalidOperationException("Invalid one-time item cursor.");
+            }
+
+            _state = new DeliveryState(session, data, serverIndex);
+
+            Plugin.ModLog.LogInfo(
+                $"One-time item cursor | Local: {data.OneTimeItemCursor} | " +
+                $"Server: {serverIndex} | Resuming: {_state.NextIndex}");
+
+            return true;
         }
         catch (Exception ex)
         {
-          Plugin.ModLog.LogWarning(
-              $"Pending cursor update failed: {ex.Message}"
-          );
+            Plugin.ModLog.LogError($"One-time item loading failed: {ex.Message}");
+            return false;
         }
-      }
+    }
 
-      if (confirmed < target && session.Socket.Connected)
-      {
-        confirmed = UpdateServerCursor(session, target);
-      }
+    internal static void DiscardPreparedSession(ArchipelagoSession session)
+    {
+        var state = _state;
+        if (state != null && ReferenceEquals(state.Session, session))
+        {
+            _state = null!;
+        }
+    }
 
-      if (confirmed < target)
-      {
+    internal static void Poll()
+    {
+        // The AP menu pauses gameplay. Delay effects until the player can react.
+        if (APMenu.IsOpen || Time.unscaledTime < _nextPollTime)
+        {
+            return;
+        }
+
+        _nextPollTime = Time.unscaledTime + 1f;
+        var state = _state;
+
+        // Both the accepted session and binding must match the delivery state.
+        if (state == null || !APSaveState.IsActive || GameSave.IsRestoring ||
+            !ReferenceEquals(APClient.Session, state.Session) ||
+            !ReferenceEquals(APClient.RunData, state.Data) ||
+            !state.Session.Socket.Connected)
+        {
+            return;
+        }
+
+        var history = state.Session.Items.AllItemsReceived;
+
+        if (history.Count < state.NextIndex)
+        {
+            if (!state.HistoryWarning)
+            {
+                Plugin.ModLog.LogWarning("Waiting for complete AP item history.");
+                state.HistoryWarning = true;
+            }
+            return;
+        }
+
+        state.HistoryWarning = false;
+
+        // Finish persisting any previous reward before applying another effect.
+        if (!FlushCursor(state))
+        {
+            return;
+        }
+
+        int firstIndex = state.NextIndex;
+        int endIndex = history.Count;
+
+        while (state.NextIndex < endIndex)
+        {
+            var item = history[state.NextIndex];
+            long id = item.ItemId;
+
+            // Permanent ownership is rebuilt elsewhere from history. Rusty Bolts
+            // (and old test filler) intentionally have no native effect.
+            if (item.ItemGame != "SCRAPSCRAP" ||
+                id == OSUpgradeData.ItemId ||
+                UpgradeCatalog.ByItemId.ContainsKey(id) ||
+                TrinketCatalog.ByItemId.ContainsKey(id) ||
+                id == OneTimeItemData.RustyBolt ||
+                id == OneTimeItemData.LegacyTestScrap)
+            {
+                state.NextIndex++;
+                continue;
+            }
+
+            bool success = ApplyEffect(state, id);
+
+            if (!success && !ShouldSkipFailedEffect(state, id))
+            {
+                break;
+            }
+
+            // Only advance after success or an explicit optional-effect timeout.
+            state.NextIndex++;
+
+            // Process at most one gameplay effect per poll.
+            break;
+        }
+
+        if (state.NextIndex != firstIndex)
+        {
+            FlushCursor(state);
+        }
+    }
+
+    private static bool ApplyEffect(DeliveryState state, long itemId)
+    {
+        switch (itemId)
+        {
+            case OneTimeItemData.PowerCell:
+                return FillerRewards.TrySpawnPowerCell();
+            case OneTimeItemData.BatteryRefill:
+                return FillerRewards.TryRefillBattery();
+            case OneTimeItemData.ScrapSpillTrap:
+                return TrapRewards.TryDropInventory();
+            case OneTimeItemData.SuperJumpTrap:
+                return TrapRewards.TrySuperJump();
+            case OneTimeItemData.StaticInterferenceTrap:
+                return TrapRewards.TryStaticInterference();
+            default:
+                // Do not silently skip IDs the installed APWorld/client do not agree on.
+                if (state.LastUnknownId != itemId)
+                {
+                    Plugin.ModLog.LogWarning($"Unknown one-time item: {itemId}");
+                    state.LastUnknownId = itemId;
+                }
+                return false;
+        }
+    }
+
+    private static bool ShouldSkipFailedEffect(DeliveryState state, long itemId)
+    {
+        // Only known minor rewards/traps can time out. Never skip progression.
+        if (!IsKnownOptionalEffect(itemId) || !CanCountFailedAttempt())
+        {
+            return false;
+        }
+
+        if (state.FailedItemIndex != state.NextIndex)
+        {
+            state.FailedItemIndex = state.NextIndex;
+            state.FailedAttempts = 0;
+        }
+
+        state.FailedAttempts++;
+
+        if (state.FailedAttempts == 1)
+        {
+            Plugin.ModLog.LogWarning($"Retrying optional AP effect: {itemId}");
+        }
+
+        if (state.FailedAttempts < MaxEffectAttempts)
+        {
+            return false;
+        }
+
         Plugin.ModLog.LogWarning(
-            "One-time cursor saved locally, " +
-            "but not confirmed by the server."
-        );
-      }
-    });
+            $"Skipping optional AP effect {itemId} after {state.FailedAttempts} failed attempts.");
 
-    return true;
-  }
-
-  internal static void Load(
-      ArchipelagoSession session,
-      APRunData data)
-  {
-    _state = null!;
-
-    try
-    {
-      session.DataStorage[
-          Scope.Slot, CursorKey
-      ].Initialize(0);
-
-      int serverIndex = session.DataStorage[
-          Scope.Slot, CursorKey
-      ].To<int>();
-
-      if (serverIndex < 0 ||
-          data.OneTimeItemCursor < 0)
-      {
-        throw new InvalidOperationException(
-            "Invalid one-time item cursor."
-        );
-      }
-
-      _state = new DeliveryState(
-          session,
-          data,
-          serverIndex
-      );
-
-      Plugin.ModLog.LogInfo(
-          $"One-time item cursor | " +
-          $"Local: {data.OneTimeItemCursor} | " +
-          $"Server: {serverIndex} | " +
-          $"Resuming: {_state.NextIndex}"
-      );
-    }
-    catch (Exception ex)
-    {
-      Plugin.ModLog.LogError(
-          $"One-time item loading failed: {ex.Message}"
-      );
-    }
-  }
-
-  internal static void Poll()
-  {
-    if (APMenu.IsOpen)
-    {
-      return;
-    }
-    if (Time.unscaledTime < _nextPollTime)
-    {
-      return;
+        return true;
     }
 
-    _nextPollTime = Time.unscaledTime + 1f;
-
-    var state = _state;
-
-    if (state == null ||
-        !APSaveState.IsActive ||
-        GameSave.IsRestoring ||
-        !ReferenceEquals(APClient.Session, state.Session) ||
-        !ReferenceEquals(APClient.RunData, state.Data) ||
-        !state.Session.Socket.Connected)
+    private static bool IsKnownOptionalEffect(long itemId)
     {
-      return;
+        return itemId == OneTimeItemData.PowerCell ||
+               itemId == OneTimeItemData.BatteryRefill ||
+               itemId == OneTimeItemData.ScrapSpillTrap ||
+               itemId == OneTimeItemData.SuperJumpTrap ||
+               itemId == OneTimeItemData.StaticInterferenceTrap;
     }
 
-    var history = state.Session.Items.AllItemsReceived;
-
-    if (history.Count < state.NextIndex)
+    private static bool CanCountFailedAttempt()
     {
-      if (!state.HistoryWarning)
-      {
-        Plugin.ModLog.LogWarning(
-            "Waiting for complete AP item history."
-        );
+        if (!APSaveState.IsActive || GameSave.IsRestoring)
+        {
+            return false;
+        }
 
-        state.HistoryWarning = true;
-      }
+        var world = World.DefaultGameObjectInjectionWorld;
+        if (world == null || !world.IsCreated)
+        {
+            return false;
+        }
 
-      return;
+        EntityManager em = world.EntityManager;
+
+        if (!PlayerLocal.TryGetEntity(em, out Entity player) ||
+            !em.Exists(player) || !em.HasComponent<PlayerOxygen>(player))
+        {
+            return false;
+        }
+
+        // Loading and fainting are temporary states, not failed reward attempts.
+        var oxygen = em.GetComponentData<PlayerOxygen>(player);
+        return !oxygen.IsFaintPending;
     }
 
-    state.HistoryWarning = false;
-
-    // Finish persisting any previous reward first.
-    if (!FlushCursor(state))
+    private static bool SaveLocalCursor(DeliveryState state)
     {
-      return;
+        if (state.SavedIndex == state.NextIndex)
+        {
+            return true;
+        }
+
+        state.Data.OneTimeItemCursor = state.NextIndex;
+
+        if (!APRunStore.TrySave(state.Data, APRunStore.DirectoryPath))
+        {
+            return false;
+        }
+
+        state.SavedIndex = state.NextIndex;
+        return true;
     }
 
-    int firstIndex = state.NextIndex;
-    int endIndex = history.Count;
-
-    while (state.NextIndex < endIndex)
+    private static bool FlushCursor(DeliveryState state)
     {
-      var item = history[state.NextIndex];
+        if (state.ServerUpdate != null)
+        {
+            // Never block the Unity frame waiting for the server.
+            if (!state.ServerUpdate.IsCompleted)
+            {
+                return false;
+            }
 
-      long id = item.ItemId;
+            var completed = state.ServerUpdate;
+            state.ServerUpdate = null!;
 
-      // Permanent items are handled elsewhere.
-      if (item.ItemGame != "SCRAPSCRAP" ||
-          id == OSUpgradeData.ItemId ||
-          UpgradeCatalog.ByItemId.ContainsKey(id) ||
-          TrinketCatalog.ByItemId.ContainsKey(id) ||
-          id == OneTimeItemData.RustyBolt ||
-          id == 527984001)
-      {
-        state.NextIndex++;
-        continue;
-      }
+            try
+            {
+                int confirmed = completed.GetAwaiter().GetResult();
+                state.ServerIndex = confirmed;
+                state.NextIndex = Math.Max(state.NextIndex, confirmed);
+            }
+            catch (Exception ex)
+            {
+                Plugin.ModLog.LogWarning($"Server cursor update failed: {ex.Message}");
+                return false;
+            }
+        }
 
-      bool success;
+        if (!SaveLocalCursor(state))
+        {
+            return false;
+        }
 
-      switch (id)
-      {
-        case OneTimeItemData.PowerCell:
-          success = FillerRewards.TrySpawnPowerCell();
-          break;
+        if (state.ServerIndex < state.NextIndex)
+        {
+            int target = state.NextIndex;
+            state.ServerUpdate = Task.Run(() => UpdateServerCursor(state.Session, target));
+            return false;
+        }
 
-        case OneTimeItemData.BatteryRefill:
-          success = FillerRewards.TryRefillBattery();
-          break;
-
-        case OneTimeItemData.ScrapSpillTrap:
-          success = TrapRewards.TryDropInventory();
-          break;
-
-        case OneTimeItemData.SuperJumpTrap:
-          success = TrapRewards.TrySuperJump();
-          break;
-
-        case OneTimeItemData.StaticInterferenceTrap:
-          success = TrapRewards.TryStaticInterference();
-          break;
-
-        default:
-          if (state.LastUnknownId != id)
-          {
-            Plugin.ModLog.LogWarning(
-                $"Unknown one-time item: {id}"
-            );
-
-            state.LastUnknownId = id;
-          }
-
-          success = false;
-          break;
-      }
-
-      if (!success &&
-    !ShouldSkipFailedEffect(state, id))
-      {
-        break;
-      }
-
-      state.NextIndex++;
-
-      // Apply at most one gameplay effect per poll.
-      break;
+        return true;
     }
 
-    if (state.NextIndex != firstIndex)
+    // Clean disconnection flushes the local cursor first and then waits for the
+    // server update on a background thread. The session remains detached.
+    internal static bool TryPrepareDisconnect(ArchipelagoSession session, out Task cursorFlush)
     {
-      FlushCursor(state);
-    }
-  }
+        cursorFlush = Task.CompletedTask;
+        var state = _state;
 
-  private static bool FlushCursor(DeliveryState state)
-  {
+        if (state == null || !ReferenceEquals(state.Session, session))
+        {
+            return true;
+        }
 
-    // Check whether a background server update finished.
-    if (state.ServerUpdate != null)
-    {
-      if (!state.ServerUpdate.IsCompleted)
-      {
-        return false;
-      }
+        if (!SaveLocalCursor(state))
+        {
+            return false;
+        }
 
-      var completed = state.ServerUpdate;
+        int target = state.NextIndex;
+        int confirmed = state.ServerIndex;
+        var pending = state.ServerUpdate;
 
-      state.ServerUpdate = null!;
+        _state = null!;
 
-      try
-      {
-        int confirmed =
-            completed.GetAwaiter().GetResult();
+        cursorFlush = Task.Run(() =>
+        {
+            if (pending != null)
+            {
+                try
+                {
+                    confirmed = pending.GetAwaiter().GetResult();
+                }
+                catch (Exception ex)
+                {
+                    Plugin.ModLog.LogWarning($"Pending cursor update failed: {ex.Message}");
+                }
+            }
 
-        state.ServerIndex = confirmed;
+            if (confirmed < target && session.Socket.Connected)
+            {
+                confirmed = UpdateServerCursor(session, target);
+            }
 
-        state.NextIndex = Math.Max(
-            state.NextIndex,
-            confirmed
-        );
-      }
-      catch (Exception ex)
-      {
-        Plugin.ModLog.LogWarning(
-            $"Server cursor update failed: {ex.Message}"
-        );
+            if (confirmed < target)
+            {
+                Plugin.ModLog.LogWarning(
+                    "One-time cursor saved locally, but not confirmed by the server.");
+            }
+        });
 
-        return false;
-      }
-    }
-
-    // Persist the cursor locally.
-    if (state.SavedIndex != state.NextIndex)
-    {
-      state.Data.OneTimeItemCursor =
-          state.NextIndex;
-
-      string directory = Path.Combine(
-          BepInEx.Paths.ConfigPath,
-          "ScrapScrapAP"
-      );
-
-      if (!APRunStore.TrySave(state.Data, directory))
-      {
-        return false;
-      }
-
-      state.SavedIndex = state.NextIndex;
+        return true;
     }
 
-    // Persist the cursor on the server.
-    if (state.ServerIndex < state.NextIndex)
+    private static int UpdateServerCursor(ArchipelagoSession session, int target)
     {
-      int target = state.NextIndex;
+        int current = session.DataStorage[Scope.Slot, CursorKey].To<int>();
 
-      state.ServerUpdate = Task.Run(
-          () => UpdateServerCursor(
-              state.Session,
-              target
-          )
-      );
+        // Preserve higher cursors on sequential player takeover.
+        if (current < target)
+        {
+            session.DataStorage[Scope.Slot, CursorKey] = target;
+        }
 
-      return false;
+        return session.DataStorage[Scope.Slot, CursorKey].To<int>();
     }
-
-    return true;
-  }
-
-  private static int UpdateServerCursor(
-      ArchipelagoSession session,
-      int target)
-  {
-    int current = session.DataStorage[
-        Scope.Slot, CursorKey
-    ].To<int>();
-
-    // Avoid overwriting a higher existing cursor.
-    if (current < target)
-    {
-      session.DataStorage[
-          Scope.Slot, CursorKey
-      ] = target;
-    }
-
-    // Read back the saved value to confirm it.
-    return session.DataStorage[
-        Scope.Slot, CursorKey
-    ].To<int>();
-  }
 }

@@ -1,6 +1,6 @@
+using System;
 using BAP.SCRAP;
 using HarmonyLib;
-using System;
 using ScrapScrapAP.Archipelago;
 using ScrapScrapAP.Data;
 
@@ -13,6 +13,7 @@ internal static class OSUpgradePatch
         out int __state,
         ref bool __result)
     {
+        // Harmony carries the pre-purchase level into Postfix via __state.
         __state = StatUpgrades.PcLevel;
 
         // Allow normal behaviour in non-AP saves.

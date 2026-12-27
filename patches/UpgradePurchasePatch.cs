@@ -1,9 +1,5 @@
-using HarmonyLib;
 using BAP.SCRAP;
-
-using System.Collections.Generic;
-using BepInEx.Configuration;
-
+using HarmonyLib;
 using ScrapScrapAP.Archipelago;
 using ScrapScrapAP.Data;
 
@@ -12,56 +8,36 @@ namespace ScrapScrapAP.Patches;
 [HarmonyPatch(typeof(StatUpgrades), nameof(StatUpgrades.TryBuy))]
 internal static class UpgradePurchasePatch
 {
-
-
+    // Harmony positional parameters: __1 = peer, __2 = stat index.
+    // Returning false skips the original purchase and uses __result instead.
     [HarmonyPrefix]
-    private static bool Prefix(
-      byte __1, int __2, ref bool __result)
+    private static bool Prefix(byte __1, int __2, ref bool __result)
     {
-        if (!APSaveState.IsActive)
+        if (!APSaveState.IsActive || APClient.UpgradeMode == APUpgradeMode.OsOnly)
         {
             return true;
         }
-        // OS Only mode uses vanilla upgrade purchase requirements.
-        if (APClient.UpgradeMode == APUpgradeMode.OsOnly)
-        {
-            return true;
-        }
+
         string upgradeId = StatUpgrades.Config.Stats[__2].Id;
         int currentLevel = StatUpgrades.LevelOf(__1, __2);
-
-        // Find the maximum permitted level.
-
         int maxLevel = UpgradePermissions.GetAllowedLevel(upgradeId);
 
+        // Receiving permission does not pay the native purchase costs or bypass
+        // the game's OS caps and prerequisite upgrades.
         if (currentLevel < maxLevel)
         {
-            Plugin.ModLog.LogInfo(
-                $"Allowed: {upgradeId} | Level {currentLevel + 1}"
-            );
-
             return true;
         }
 
-        // Permission is missing or the maximum has been reached.
-        Plugin.ModLog.LogInfo(
-            $"Blocked: {upgradeId} | Current level {currentLevel}"
-        );
-
+        Plugin.ModLog.LogInfo($"Blocked: {upgradeId} | Current level {currentLevel}");
         __result = false;
         return false;
     }
 
     [HarmonyPostfix]
-    private static void Postfix(
-        byte __1, int __2, bool __result)
+    private static void Postfix(byte __1, int __2, bool __result)
     {
-        if (!APSaveState.IsActive)
-        {
-            return;
-        }
-        // Ignore unsuccessful purchases.
-        if (!__result)
+        if (!APSaveState.IsActive || !__result)
         {
             return;
         }
@@ -69,20 +45,13 @@ internal static class UpgradePurchasePatch
         string upgradeId = StatUpgrades.Config.Stats[__2].Id;
         int purchasedLevel = StatUpgrades.LevelOf(__1, __2);
 
-        if (UpgradeCatalog.ById.TryGetValue(upgradeId, out var upgrade))
+        if (UpgradeCatalog.ById.TryGetValue(upgradeId, out var upgrade) &&
+            purchasedLevel > 0 &&
+            purchasedLevel <= upgrade.PurchasableMax &&
+            purchasedLevel <= upgrade.LocationIds.Length)
         {
-            if (purchasedLevel > 0 &&
-                purchasedLevel <= upgrade.LocationIds.Length)
-            {
-                long locationId = upgrade.LocationIds[purchasedLevel - 1];
-
-                APClient.SendLocation(locationId);
-            }
+            // The first purchasable level is array index zero.
+            APClient.SendLocation(upgrade.LocationIds[purchasedLevel - 1]);
         }
-
-        Plugin.ModLog.LogInfo(
-            $"Location checked: {upgradeId}_{purchasedLevel}"
-        );
     }
-
 }

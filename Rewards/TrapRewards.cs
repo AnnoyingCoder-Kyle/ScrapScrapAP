@@ -1,13 +1,19 @@
 using System;
-using UnityEngine;
 using BAP.SCRAP;
 using Unity.Entities;
 using Unity.Transforms;
+using UnityEngine;
 
 namespace ScrapScrapAP.Rewards;
 
 internal static class TrapRewards
 {
+    private static float _staticInterferenceUntil;
+    private static bool _staticInterferenceReported;
+
+    private static bool _warnedMissingSuperJumpLaunch;
+    private static bool _warnedPendingJump;
+
     internal static bool TryDropInventory()
     {
         if (!APSaveState.IsActive ||
@@ -51,40 +57,27 @@ internal static class TrapRewards
             LocalTransform transform =
                 em.GetComponentData<LocalTransform>(player);
 
-            ActorInventory inventory =
-                ActorInventory.Read(em, player);
-
-            Plugin.ModLog.LogInfo(
-                $"Inventory Drop | " +
-                $"Scrap: {inventory.ScrapCount} | " +
-                $"Cubes: {inventory.TrashCubeCount} | " +
-                $"Power: {inventory.PowerCount} | " +
-                $"RAM: {inventory.RamCount} | " +
-                $"Discs: {inventory.FloppyCount}"
-            );
-
-            // Ask the game to drop inventory at the player.
+            // Use the native inventory dump. In the tested build it drops scrap and
+            // cubes, not RAM, discs or power cells; Auto Collect may immediately recover them.
             ActorInventoryDump.DumpAllAt(
                 em,
                 player,
                 transform.Position
             );
 
-            Plugin.ModLog.LogInfo("Inventory Drop trap activated.");
+            Plugin.ModLog.LogInfo("Scrap Spill Trap activated.");
 
             return true;
         }
         catch (Exception ex)
         {
             Plugin.ModLog.LogError(
-                $"Inventory Drop failed: {ex.Message}"
+                $"Scrap Spill Trap failed: {ex.Message}"
             );
 
             return false;
         }
     }
-    private static bool _warnedMissingSuperJumpLaunch;
-    private static bool _warnedPendingJump;
 
     internal static bool TrySuperJump()
     {
@@ -183,11 +176,7 @@ internal static class TrapRewards
 
             _warnedPendingJump = false;
 
-            Plugin.ModLog.LogInfo(
-                $"Super Jump | Enabled: {enabled} | Previous height: {launch.Height}"
-            );
-
-            // Set the requested jump height.
+            // Queue a native launch request. It may also be triggered in mid-air.
             launch.Height = 8f;
 
             em.SetComponentData<PlayerSuperJumpLaunch>(
@@ -216,8 +205,6 @@ internal static class TrapRewards
             return false;
         }
     }
-    private static float _staticInterferenceUntil;
-    private static bool _staticInterferenceReported;
 
     internal static bool TryStaticInterference()
     {
@@ -226,6 +213,8 @@ internal static class TrapRewards
             return false;
         }
 
+        // Scaled time means the warning will not expire while the game is paused.
+        // StaticInterferencePatch changes the view, not the actual battery.
         _staticInterferenceUntil = Time.time + 3f;
         _staticInterferenceReported = false;
 

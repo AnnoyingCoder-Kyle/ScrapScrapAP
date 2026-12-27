@@ -8,6 +8,7 @@ internal static class OSUpgradeData
     internal const int StartingLevel = 1;
     internal const int MaximumLevel = 7;
 
+    // Match catalogs.py; OS 2 is the first purchasable level.
     internal static long LocationIdForLevel(int level)
     {
         return 527987000 + level;

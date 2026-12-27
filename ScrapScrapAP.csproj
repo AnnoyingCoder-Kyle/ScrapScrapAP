@@ -1,25 +1,32 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
-    <GamePath>D:\SteamLibrary\steamapps\common\SCRAPSCRAP</GamePath>
+    <Version>0.1.0-alpha.1</Version>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+
+    <!-- Set GamePath with -p:GamePath="..." or SCRAPSCRAP_GAME_PATH.
+         The fallback preserves the original developer's existing build setup. -->
+    <GamePath Condition="'$(GamePath)' == ''">$(SCRAPSCRAP_GAME_PATH)</GamePath>
+    <GamePath Condition="'$(GamePath)' == ''">D:\SteamLibrary\steamapps\common\SCRAPSCRAP</GamePath>
   </PropertyGroup>
 
+  <!-- These are supplied by the player's local BepInEx installation.
+       Do not copy game or engine assemblies into the distributed plugin. -->
   <ItemGroup>
-
     <Reference Include="BepInEx.Core">
       <HintPath>$(GamePath)\BepInEx\core\BepInEx.Core.dll</HintPath>
       <Private>false</Private>
     </Reference>
-
     <Reference Include="BepInEx.Unity.IL2CPP">
       <HintPath>$(GamePath)\BepInEx\core\BepInEx.Unity.IL2CPP.dll</HintPath>
       <Private>false</Private>
     </Reference>
-
     <Reference Include="0Harmony">
       <HintPath>$(GamePath)\BepInEx\core\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2CppInterop.Runtime">
+      <HintPath>$(GamePath)\BepInEx\core\Il2CppInterop.Runtime.dll</HintPath>
       <Private>false</Private>
     </Reference>
 
@@ -27,75 +34,59 @@
       <HintPath>$(GamePath)\BepInEx\interop\BAP.SCRAP.dll</HintPath>
       <Private>false</Private>
     </Reference>
-
-    <Reference Include="BAP.SCRAP">
-      <HintPath>$(GamePath)\BepInEx\interop\Unity.Transforms.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-
-    <Reference Include="Unity.Entities">
-      <HintPath>$(GamePath)\BepInEx\interop\Unity.Entities.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-
-    <Reference Include="Unity.Entities">
-      <HintPath>$(GamePath)\BepInEx\interop\Unity.InputSystem.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-
-    <Reference Include="Unity.Entities">
-      <HintPath>$(GamePath)\BepInEx\interop\UnityEngine.IMGUIModule.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-
-    <Reference Include="Unity.Entities">
-      <HintPath>$(GamePath)\BepInEx\interop\UnityEngine.UI.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-
-    <Reference Include="Unity.Mathematics">
-      <HintPath>$(GamePath)\BepInEx\interop\Unity.Mathematics.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-
-    <None Update="Data\world_locations.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-
-    <None Update="Data\trinkets.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-
-    <Reference Include="Il2CppInterop.Runtime">
-      <HintPath>$(GamePath)\BepInEx\core\Il2CppInterop.Runtime.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-
     <Reference Include="Il2Cppmscorlib">
       <HintPath>$(GamePath)\BepInEx\interop\Il2Cppmscorlib.dll</HintPath>
       <Private>false</Private>
     </Reference>
-
-    <None Update="Data\upgrades.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-
+    <Reference Include="Unity.Entities">
+      <HintPath>$(GamePath)\BepInEx\interop\Unity.Entities.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.Transforms">
+      <HintPath>$(GamePath)\BepInEx\interop\Unity.Transforms.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.Mathematics">
+      <HintPath>$(GamePath)\BepInEx\interop\Unity.Mathematics.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.InputSystem">
+      <HintPath>$(GamePath)\BepInEx\interop\Unity.InputSystem.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="UnityEngine.CoreModule">
       <HintPath>$(GamePath)\BepInEx\interop\UnityEngine.CoreModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
-
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>$(GamePath)\BepInEx\interop\UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(GamePath)\BepInEx\interop\UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Archipelago.MultiClient.Net" Version="6.7.1" />
+    <None Update="Data\upgrades.json;Data\trinkets.json;Data\world_locations.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
+  <!-- The APWorld is Python source, not part of the C# library build. -->
   <ItemGroup>
-    <Content Remove="apworld\**" />
-    <Compile Remove="apworld\**" />
-    <EmbeddedResource Remove="apworld\**" />
-    <None Remove="apworld\**" />
+    <Content Remove="apworld\**;release\**" />
+    <Compile Remove="apworld\**;release\**" />
+    <EmbeddedResource Remove="apworld\**;release\**" />
+    <None Remove="apworld\**;release\**" />
   </ItemGroup>
 
+  <Target Name="CheckGameReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GamePath)\BepInEx\core\BepInEx.Core.dll')"
+           Text="BepInEx was not found. Set GamePath to the SCRAPSCRAP installation directory." />
+    <Error Condition="!Exists('$(GamePath)\BepInEx\interop\BAP.SCRAP.dll')"
+           Text="SCRAPSCRAP interop assemblies are missing. Launch the game with BepInEx IL2CPP before building." />
+  </Target>
 </Project>

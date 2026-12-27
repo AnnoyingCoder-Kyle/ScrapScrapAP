@@ -1,51 +1,29 @@
 using System.Collections.Generic;
 using System.IO;
-using System.Text.Json;
 
 namespace ScrapScrapAP.Data;
 
 internal static class TrinketCatalog
 {
-  internal static Dictionary<long, TrinketDefinition>
-      ByItemId
-  { get; } = new();
+    internal static Dictionary<long, TrinketDefinition> ByItemId { get; } = new();
 
-  internal static Dictionary<string, TrinketDefinition>
-      ByGameId
-  { get; } = new();
-
-  internal static void Load()
-  {
-    string directory = Path.GetDirectoryName(
-        typeof(Plugin).Assembly.Location
-    ) ?? BepInEx.Paths.PluginPath;
-
-    string path = Path.Combine(
-        directory, "Data", "trinkets.json"
-    );
-
-    var trinkets = JsonSerializer.Deserialize<
-        List<TrinketDefinition>
-    >(File.ReadAllText(path));
-
-    if (trinkets == null)
+    internal static void Load()
     {
-      throw new InvalidDataException(
-          "Failed to deserialize trinket catalogue."
-      );
+        var trinkets = CatalogFiles.Load<TrinketDefinition>("trinkets.json");
+
+        ByItemId.Clear();
+        var gameIds = new HashSet<string>();
+
+        foreach (var trinket in trinkets)
+        {
+            ByItemId.Add(trinket.ItemId, trinket);
+
+            if (!gameIds.Add(trinket.GameId))
+            {
+                throw new InvalidDataException($"Duplicate Trinket game ID: {trinket.GameId}");
+            }
+        }
+
+        Plugin.ModLog.LogInfo($"Loaded {ByItemId.Count} Trinket definitions.");
     }
-
-    ByItemId.Clear();
-    ByGameId.Clear();
-
-    foreach (var trinket in trinkets)
-    {
-      ByItemId.Add(trinket.ItemId, trinket);
-      ByGameId.Add(trinket.GameId, trinket);
-    }
-
-    Plugin.ModLog.LogInfo(
-        $"Loaded {ByItemId.Count} trinket definitions."
-    );
-  }
 }

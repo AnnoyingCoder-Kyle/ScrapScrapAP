@@ -1,8 +1,5 @@
-using HarmonyLib;
 using BAP.SCRAP;
-
-using System.Collections.Generic;
-
+using HarmonyLib;
 using ScrapScrapAP.Archipelago;
 using ScrapScrapAP.Data;
 
@@ -11,8 +8,8 @@ namespace ScrapScrapAP.Patches;
 [HarmonyPatch(typeof(GameSave), nameof(GameSave.RecordSolvedPuzzle))]
 internal static class PuzzlePatch
 {
-    private static readonly HashSet<string> RewardedPuzzles = new();
-
+    // RecordSolvedPuzzle supplies the native puzzle ID after completion.
+    // The normal RAM/disc rewards are left untouched.
     [HarmonyPostfix]
     private static void Postfix(string __0)
     {

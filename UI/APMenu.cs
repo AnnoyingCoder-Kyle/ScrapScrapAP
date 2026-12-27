@@ -1,108 +1,106 @@
 using System;
+using BAP.SCRAP;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using ScrapScrapAP.Archipelago;
 using ScrapScrapAP.Patches;
-using BAP.SCRAP;
 
 namespace ScrapScrapAP.UI;
 
 public partial class APMenu : MonoBehaviour
 {
-  private bool _isOpen;
-  private bool _hasInputFocus;
+    private bool _isOpen;
+    private bool _hasInputFocus;
 
-  private void OnDisable()
-  {
-    SetMenuOpen(false);
-  }
+    private static bool _blockNativeUi;
+    private static bool _waitForMouseRelease;
+    private static int _blockThroughFrame = -1;
 
-  public APMenu(IntPtr pointer)
-      : base(pointer)
-  {
-  }
+    internal static bool IsOpen => _blockNativeUi;
 
-  private void SetMenuOpen(bool open)
-  {
-    if (_isOpen == open)
+    public APMenu(IntPtr pointer) : base(pointer)
     {
-      return;
     }
 
-    if (open)
+    private void OnDisable()
     {
-      InputFocus.Push(this);
-      _hasInputFocus = true;
-    }
-    else if (_hasInputFocus)
-    {
-      InputFocus.Pop(this);
-      _hasInputFocus = false;
+        SetMenuOpen(false);
     }
 
-    _isOpen = open;
-    _blockNativeUi = open;
-    _waitForMouseRelease = !open;
-    if (!open)
+    private void Update()
     {
-      APMenuPausePatch.ReleasePause();
-      ClearConnectionTextFocus();
-    }
+        var keyboard = Keyboard.current;
 
-    Plugin.ModLog.LogInfo(
-        $"AP Menu | Open: {_isOpen} | " +
-        $"Mouse locked: {InputFocus.IsMouseLocked}"
-    );
-  }
-
-  private void Update()
-  {
-    var keyboard = Keyboard.current;
-
-    if (keyboard == null)
-    {
-      return;
-    }
-
-    var key = keyboard[Plugin.MenuKey.Value];
-
-    if (key != null && key.wasPressedThisFrame)
-    {
-      SetMenuOpen(!_isOpen);
-    }
-  }
-
-  private static bool _blockNativeUi;
-  private static bool _waitForMouseRelease;
-  private static int _blockThroughFrame = -1;
-
-  internal static bool BlocksNativePointerInput
-  {
-    get
-    {
-      if (_blockNativeUi)
-      {
-        return true;
-      }
-
-      if (_waitForMouseRelease)
-      {
-        var mouse = Mouse.current;
-
-        if (mouse != null &&
-            (mouse.leftButton.isPressed ||
-             mouse.rightButton.isPressed ||
-             mouse.middleButton.isPressed))
+        if (keyboard == null)
         {
-          return true;
+            return;
         }
 
-        _waitForMouseRelease = false;
-        _blockThroughFrame = Time.frameCount + 1;
-      }
+        var key = keyboard[Plugin.MenuKey.Value];
 
-      return Time.frameCount <= _blockThroughFrame;
+        if (key != null && key.wasPressedThisFrame)
+        {
+            SetMenuOpen(!_isOpen);
+        }
     }
-  }
-  internal static bool IsOpen => _blockNativeUi;
+
+    private void SetMenuOpen(bool open)
+    {
+        if (_isOpen == open)
+        {
+            return;
+        }
+
+        // The game's input focus stack handles cursor and native gameplay input.
+        if (open)
+        {
+            InputFocus.Push(this);
+            _hasInputFocus = true;
+        }
+        else if (_hasInputFocus)
+        {
+            InputFocus.Pop(this);
+            _hasInputFocus = false;
+        }
+
+        _isOpen = open;
+        _blockNativeUi = open;
+        _waitForMouseRelease = !open;
+
+        if (!open)
+        {
+            APMenuPausePatch.ReleasePause();
+            ClearConnectionTextFocus();
+        }
+    }
+
+    // Keep native UI raycasts blocked through mouse-up and one extra frame,
+    // so clicking Close cannot activate a native control underneath.
+    internal static bool BlocksNativePointerInput
+    {
+        get
+        {
+            if (_blockNativeUi)
+            {
+                return true;
+            }
+
+            if (_waitForMouseRelease)
+            {
+                var mouse = Mouse.current;
+
+                if (mouse != null &&
+                    (mouse.leftButton.isPressed ||
+                     mouse.rightButton.isPressed ||
+                     mouse.middleButton.isPressed))
+                {
+                    return true;
+                }
+
+                _waitForMouseRelease = false;
+                _blockThroughFrame = Time.frameCount + 1;
+            }
+
+            return Time.frameCount <= _blockThroughFrame;
+        }
+    }
 }
