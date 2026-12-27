@@ -41,7 +41,9 @@ EXPLORATION_BANDS = {
 
 # Exceptions to distance-based logic can use a native game ID, for example:
 # "<game_id>": {"battery": 3, "damage": 2}
-LOCATION_OVERRIDES = {}
+LOCATION_OVERRIDES = {
+    "272c55eaff7c494aa38dff627a32c520":{"battery": 0, "damage": 0},
+}
 
 # Used in generation logic only. The client computes cleanup from the game's
 # actual LevelCleanup data instead of this estimate.
