@@ -4,13 +4,10 @@
 
 - Use the Windows version of SCRAPSCRAP and BepInEx **6 Unity IL2CPP x64**,
   not the Mono or BepInEx 5 package. Use the compatible build recommended by the
-  mod author for the current game version.
-- This world was developed against Archipelago 0.6.8. Use the matching APWorld
-  version on the host and client. Newer game, BepInEx or Archipelago builds
-  have not been certified by this review.
+  mod author for the current game version. [BepInEx 6](https://builds.bepinex.dev/projects/bepinex_be)
 - Back up your native SCRAPSCRAP saves before testing. Choose an empty save slot
   for each new AP run. Standard is the only supported game mode.
-- Do not use cheats, Overcharged, No Reboot or other alternate modes to test
+- Do not use cheats, Overcharged, No Reboot or other alternate options to test
   randomizer logic.
 
 ## 1. Set up BepInEx
@@ -19,16 +16,13 @@
    `SCRAPSCRAP.exe`, `GameAssembly.dll` and the game's data directory.
 2. Install the appropriate BepInEx IL2CPP x64 package into that directory
    following its installation instructions.
-3. Launch the game, wait for BepInEx to generate its interop assemblies, then
+3. Launch the game, wait for BepInEx to generate any files, then
    exit. Check that `BepInEx/core/` and `BepInEx/interop/BAP.SCRAP.dll` exist.
-4. Do not replace generated interop assemblies with files from another
-   game version.
 
 ## 2. Install the client
 
-Use a client ZIP built from the same version of this source. Extract it into the
-game folder so it merges the included `BepInEx/` directory, or copy the
-`ScrapScrapAP` folder into `BepInEx/plugins/`.
+Extract the downloaded zip into the game folder so it merges the included `BepInEx/` 
+directory, or copy the `ScrapScrapAP` folder into `BepInEx/plugins/`.
 
 ```text
 SCRAPSCRAP/
@@ -44,21 +38,17 @@ SCRAPSCRAP/
           world_locations.json
 ```
 
-A dependency manifest may also be present. Keep the three JSON files with the
-DLL. Remove older copies of the plugin from other plugin folders to avoid loading
-it twice. This ZIP does not install BepInEx itself.
-
 ## 3. Generate and host
 
 Install `scrapscrap.apworld` into your matching Archipelago installation's
-`custom_worlds` directory (or use its APWorld installer). If developing from
+`custom_worlds` directory (or double click the file). If developing from
 Archipelago source, use the unpacked `apworld/scrapscrap/` folder in its
-`worlds/` directory instead. Do not install both copies in the same generator.
+`worlds/` directory instead.
 
 Use the generated YAML template. A simple starting setup is:
 
 ```yaml
-name: ScrapTester
+name: ScrapTest
 game: SCRAPSCRAP
 SCRAPSCRAP:
   goal: satellite
@@ -78,12 +68,11 @@ filler pool with traps. Generate and host the multiworld normally.
 
 1. Launch the game. At the main menu press **F8** (default).
 2. Open Connection. Enter the server address including its port, your AP player
-   name (not your Steam name), the optional password and your native save slot
-   number (1-based as shown by the menu).
-3. Click Connect and wait for Connected before opening the native save.
+   name, the optional password and the save slot you will use. (0 disables the mod)
+3. Click Connect and wait for "Connected" before opening the save slot.
 4. Create/load a **Standard** game in the selected slot, not another mode.
 5. The Overview shows connection state, the configured slot, whether AP is
-   active, and aggregate item/check counts while connected.
+   active, and item/check counts while connected (may not be implemented yet).
 
 You can use a separate AP text client or the room's logs to see exact received
 items and check names. Detailed tracker tabs are planned after Alpha.
@@ -98,7 +87,7 @@ BepInEx configuration. Do not share the config file or unredacted logs.
 - Disconnect/change connection details from the main menu. Reconnecting
   in-game is not supported in this Alpha.
 - A new AP run must use an empty native slot. If a slot has an old AP binding,
-  the menu asks you to explicitly replace it. Back up the old native save and
+  the menu asks you to replace it. Back up the old native save and
   clear that slot using the game's own save menu first, or select another slot.
   **Replace AP binding does not delete or back up the native game save.**
 - A second player taking over an AP player slot should connect from a fresh,
@@ -135,6 +124,5 @@ changes made during a run.
   Standard mode and that the Host uses the matching APWorld.
 - Login refused: check the address, player name, password, binding and whether
   the target slot is empty. Read the connection notice and BepInEx log.
-- Keep logs, screenshots and the exact actions needed to reproduce a bug. See
-  [Alpha testing](ALPHA_TESTING.md) for what to include. Remove private server
-  details and any passwords before sharing them.
+- Keep logs, screenshots and the exact actions needed to reproduce a bug. 
+  Remove private server details and any passwords before sharing them.

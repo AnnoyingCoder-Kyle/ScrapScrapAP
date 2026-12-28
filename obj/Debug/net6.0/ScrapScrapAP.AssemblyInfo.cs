@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ScrapScrapAP")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("0.1.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.1.0-alpha.1+93ff21b95a543e5388935d878e113ce4019445f0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.1.0-alpha.1+5289a3d3566306769f6f22a61e16c706a9345308")]
 [assembly: System.Reflection.AssemblyProductAttribute("ScrapScrapAP")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ScrapScrapAP")]
 [assembly: System.Reflection.AssemblyVersionAttribute("0.1.0.0")]

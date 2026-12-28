@@ -1,7 +1,7 @@
 # SCRAPSCRAP Archipelago
 
 An unofficial Archipelago randomizer for the Standard game mode of SCRAPSCRAP,
-using BepInEx 6 (Unity IL2CPP). Version 0.1.0-alpha.1.
+using BepInEx 6 (Unity IL2CPP).
 
 ## What is in this repository?
 
@@ -20,10 +20,7 @@ or both. Only Standard-mode saves bound to an AP run are randomized.
 | Document | Purpose |
 | --- | --- |
 | [Installation](docs/INSTALL.md) | Prerequisites, setup, save safety and connecting |
-| [Developer guide](docs/DEVELOPER_GUIDE.md) | Build the project, understand the source and make changes |
-| [Alpha testing](docs/ALPHA_TESTING.md) | Test checklist and useful bug/logic reports |
-| [Review and changes](docs/CHANGE_REPORT.md) | What changed from the pre-Alpha source |
-| [Validation](docs/VALIDATION.md) | What was tested and what still needs testing |
+| [AI Disclosure](docs/AI_DISCLOSURE.md) | How I used AI and why |
 
 This is an Alpha, not a supported stable release. Make a backup of your normal
 game saves before testing. The logic requirements are provisional.

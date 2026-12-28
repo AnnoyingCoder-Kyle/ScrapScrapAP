@@ -41,7 +41,7 @@ try {
 
     Copy-Item -LiteralPath (Join-Path $Bin "Data") -Destination $Plugin -Recurse
     Copy-Item -LiteralPath (Join-Path $Root "docs/INSTALL.md") -Destination $Stage
-    Copy-Item -LiteralPath (Join-Path $Root "docs/ALPHA_TESTING.md") -Destination $Stage
+    #Copy-Item -LiteralPath (Join-Path $Root "docs/ALPHA_TESTING.md") -Destination $Stage
 
     # Only the staged plugin files and documentation are placed in the zip.
     $Zip = Join-Path $Release "ScrapScrapAP-0.1.0-alpha.1-client.zip"
