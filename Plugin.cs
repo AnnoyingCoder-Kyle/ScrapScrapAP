@@ -88,7 +88,7 @@ public class Plugin : BasePlugin
         GameSetting = Config.Bind("Archipelago", "Game", "SCRAPSCRAP");
 
         SaveSlotSetting = Config.Bind(
-            "Archipelago", "SaveSlot", 0,
+            "Archipelago", "SaveSlot", 1,
             "Native save slot to use for Archipelago. 0 disables randomization.");
 
         AutoConnectSetting = Config.Bind(
