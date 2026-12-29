@@ -25,20 +25,4 @@ or both. Only Standard-mode saves bound to an AP run are randomized.
 This is an Alpha, not a supported stable release. Make a backup of your normal
 game saves before testing. The logic requirements are provisional.
 
-## Build locally
 
-From this directory, with BepInEx set up in your local game installation:
-
-```powershell
-dotnet build ScrapScrapAP.csproj -c Release "-p:GamePath=D:\SteamLibrary\steamapps\common\SCRAPSCRAP"
-```
-
-For the complete client ZIP and APWorld:
-
-```powershell
-.\scripts\Build-Alpha.ps1 -GamePath "D:\SteamLibrary\steamapps\common\SCRAPSCRAP"
-```
-
-Use the actual game directory on your machine. The script writes into
-`release/` and does not install anything into the game. The source archive
-does not contain a rebuilt plugin or proprietary game assemblies.
