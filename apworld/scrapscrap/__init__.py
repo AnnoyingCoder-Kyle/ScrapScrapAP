@@ -32,6 +32,8 @@ from .logic import (
     OS_RAM_COSTS,
     RAM_PER_PUZZLE,
     TOWER_LOGIC_TARGET,
+    MEGA_UNLOCK_PERCENT,
+    MEGA_UPGRADE_IDS,
     get_exploration_requirements,
     get_tower_requirements,
 )
@@ -296,6 +298,27 @@ class ScrapScrapWorld(World):
     def has_required_discs(self, state, upgrade_id, level, os_level):
         required_discs = DISC_REQUIREMENTS.get((upgrade_id, level), 0)
         return required_discs == 0 or self.get_available_discs(state, os_level) >= required_discs
+    
+    def has_mega_unlock(self, state):
+        # Exclude OS and Mega upgrades from the regular upgrade count.
+        normal_locations = [
+            name
+            for name, (_, _, _, upgrade_id) in UPGRADE_LOCATION_RULES.items()
+            if upgrade_id is not None and upgrade_id not in MEGA_UPGRADE_IDS
+        ]
+
+        # Round up to the required number of purchased levels.
+        required_levels = (
+            len(normal_locations) * MEGA_UNLOCK_PERCENT + 99
+        ) // 100
+
+        # Count purchases that are logically accessible.
+        reachable_levels = sum(
+            self.get_location(name).can_reach(state)
+            for name in normal_locations
+        )
+
+        return reachable_levels >= required_levels
 
     def can_purchase_upgrade(self, state, item_name, level, required_os, upgrade_id):
         affordable_os = self.get_affordable_os_level(state)
@@ -309,6 +332,10 @@ class ScrapScrapWorld(World):
             and affordable_os >= required_os
             and self.has_upgrade_prerequisites(state, upgrade_id)
             and self.has_required_discs(state, upgrade_id, level, affordable_os)
+            and (
+                upgrade_id not in MEGA_UPGRADE_IDS
+                or self.has_mega_unlock(state)
+            )
         )
 
     def can_reach_tower_cubes(self, state, cubes):

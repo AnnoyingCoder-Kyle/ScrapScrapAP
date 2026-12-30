@@ -7,6 +7,10 @@ namespace ScrapScrapAP.Archipelago;
 // stable for existing Alpha bindings.
 internal sealed class APRunData
 {
+    // The final satellite scan is not recorded as a fourth download.
+    [JsonPropertyName("satellite_completed")]
+    public bool SatelliteCompleted { get; set; }
+
     [JsonPropertyName("schema_version")]
     public int SchemaVersion { get; set; } = 1;
 

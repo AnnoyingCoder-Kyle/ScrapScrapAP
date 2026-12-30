@@ -12,6 +12,16 @@ DISCS_PER_SAFE = 4
 # Costs of advancing from OS 1 through OS 7.
 OS_RAM_COSTS = (2, 2, 4, 4, 5, 6)
 
+# Native Mega upgrades require 95% of regular upgrade levels.
+MEGA_UNLOCK_PERCENT = 95
+
+MEGA_UPGRADE_IDS = {
+    "mega_magnet",
+    "mega_black_hole",
+    "mega_compact",
+    "mega_robot_battery",
+}
+
 EXPLORATION_BANDS = {
     "puzzle": [
         (45, 0, 0),

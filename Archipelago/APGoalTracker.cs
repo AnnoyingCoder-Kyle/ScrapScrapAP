@@ -13,10 +13,45 @@ internal static class APGoalTracker
     // Keep the report tied to this connection. A new seed/session must be checked again.
     private static ArchipelagoSession _reportedSession = null!;
 
-    internal static void CheckGoal()
+    internal static void RecordSatelliteCompletion()
+    {
+        if (!APSaveState.IsActive)
+        {
+            return;
+        }
+
+        var data = APClient.RunData;
+
+        // Recover the binding if the game was launched offline.
+        if (data == null &&
+            !APRunStore.TryLoadForSlot(
+                Plugin.APSaveSlot,
+                APRunStore.DirectoryPath,
+                out data))
+        {
+            return;
+        }
+
+        data.SatelliteCompleted = true;
+
+        if (!APRunStore.TrySave(data, APRunStore.DirectoryPath))
+        {
+            Plugin.ModLog.LogWarning(
+                "Could not persist satellite completion."
+            );
+        }
+
+        Plugin.ModLog.LogInfo("Final satellite scan completed.");
+
+        // Check the goal immediately, before the ending sequence
+        // can unload the active game session.
+        CheckGoal(force: true);
+    }
+
+    internal static void CheckGoal(bool force = false)
     {
         long now = Environment.TickCount64;
-        if (now < _nextCheck)
+        if (!force && now < _nextCheck)
         {
             return;
         }
@@ -34,7 +69,7 @@ internal static class APGoalTracker
             return;
         }
 
-        bool satelliteComplete = GameSave.SignalDownloads >= 4;
+        bool satelliteComplete = data.SatelliteCompleted;
 
         // Count unique recognised AP Trinkets, not native pickup locations.
         var ownedTrinkets = new HashSet<long>();
