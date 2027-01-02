@@ -22,6 +22,70 @@ MEGA_UPGRADE_IDS = {
     "mega_robot_battery",
 }
 
+# Points contributed by each purchasable upgrade level.
+UPGRADE_POWER_POINTS = {
+    # Core player upgrades
+    "damage": 4,
+    "attack": 3,
+    "speed": 3,
+    "stamina": 2,
+    "battery": 4,
+    "scrap": 1,
+    "cube": 1,
+    "chain": 3,
+    "auto_collect": 3,
+
+    # Compaction and movement
+    "compact": 5,
+    "compact_cooldown": 2,
+    "compact_battery": 5,
+    "boost_jump": 2,
+    "boost_jump_cooldown": 1,
+
+    # Combat abilities
+    "energy_blast": 5,
+    "blast_cooldown": 3,
+    "blast_radius": 3,
+    "cluster_blast": 4,
+    "black_hole": 4,
+    "ground_pound": 4,
+    "shockwave_swing": 4,
+
+    # Scanner
+    "scanner": 1,
+
+    # Robots
+    "scrap_bot": 4,
+    "bot_knuckles": 3,
+    "scrap_bot_plus": 3,
+    "transport_bot": 3,
+    "transport_plus": 1,
+    "compact_bot": 3,
+    "compact_bot_plus": 3,
+    "power_bot": 3,
+    "power_plus": 1,
+    "robot_speed": 2,
+    "robot_battery": 2,
+    "warp_home": 2,
+
+    # Press
+    "press_batch": 2,
+    "press_instant": 4,
+
+    # Magnet and crane
+    "magnet": 4,
+    "magnet_strength": 2,
+    "magnet_cooldown": 2,
+    "auto_magnet": 4,
+    "auto_crane": 3,
+
+    # Mega upgrades
+    "mega_magnet": 5,
+    "mega_black_hole": 5,
+    "mega_compact": 5,
+    "mega_robot_battery": 5,
+}
+
 EXPLORATION_BANDS = {
     "puzzle": [
         (45, 0, 0),
@@ -63,6 +127,14 @@ TOWER_REQUIREMENTS = (
     (700, {"battery": 2, "damage": 2}),
     (2000, {"battery": 4, "damage": 3}),
 )
+
+
+def calculate_upgrade_power(purchased_levels):
+    """Calculate power from logically purchasable upgrade levels."""
+    return sum(
+        points * purchased_levels.get(upgrade_id, 0)
+        for upgrade_id, points in UPGRADE_POWER_POINTS.items()
+    )
 
 
 def get_tower_requirements(cubes):

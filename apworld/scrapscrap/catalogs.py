@@ -7,7 +7,12 @@ client uses those same IDs to grant items and submit location checks.
 import json
 import pkgutil
 
-from .logic import get_exploration_requirements
+from .logic import (
+    MEGA_UPGRADE_IDS,
+    UPGRADE_POWER_POINTS,
+    calculate_upgrade_power,
+    get_exploration_requirements,
+)
 
 
 def load_catalogue(filename):
@@ -35,6 +40,18 @@ WORLD_LOCATIONS = load_catalogue("world_locations.json")
 TRINKETS = load_catalogue("trinkets.json")
 
 UPGRADES_BY_ID = {upgrade["id"]: upgrade for upgrade in UPGRADES}
+
+# Every upgrade must have exactly one defined power value.
+missing_power_ids = set(UPGRADES_BY_ID) - set(UPGRADE_POWER_POINTS)
+unexpected_power_ids = set(UPGRADE_POWER_POINTS) - set(UPGRADES_BY_ID)
+
+if missing_power_ids or unexpected_power_ids:
+    raise ValueError(
+        f"Invalid upgrade power catalogue. "
+        f"Missing: {missing_power_ids} | "
+        f"Unexpected: {unexpected_power_ids}"
+    )
+    
 TRINKET_ITEM_IDS = {trinket["item_name"]: trinket["item_id"] for trinket in TRINKETS}
 WORLD_LOCATION_IDS = {
     location["name"]: location["location_id"] for location in WORLD_LOCATIONS

@@ -104,11 +104,11 @@ BepInEx configuration. Do not share the config file or unredacted logs.
 
 ## 6. Vanilla and uninstall
 
-AP access is gated by the selected slot and Standard mode. Use a separate native
-slot for vanilla play. To disable randomization completely, close the game and
-set `SaveSlot = 0` and `AutoConnect = false` in
-`BepInEx/config/scrapscrap.archipelago.cfg`, then relaunch. You can also
-remove only the `BepInEx/plugins/ScrapScrapAP/` folder with the game closed.
+AP access requires the selected Save Slot and Standard mode. Even when connected,
+a seperate save slot will not send or receive checks. To disable randomization
+completely, close the game and set `SaveSlot = 0` and `AutoConnect = false` in 
+`BepInEx/config/scrapscrap.archipelago.cfg`, then relaunch. You can also remove
+the `ScrapScrapAP` folder from `BepInEx/plugins`.
 
 Do not delete your config or `BepInEx/config/ScrapScrapAP/` binding directory
 unless you have backed them up and intentionally want to discard AP state.
