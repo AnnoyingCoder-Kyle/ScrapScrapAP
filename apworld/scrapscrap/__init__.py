@@ -4,6 +4,8 @@ from BaseClasses import Item, ItemClassification, Location, Region
 from worlds.AutoWorld import World
 from worlds.generic.Rules import set_rule
 
+from collections import OrderedDict
+
 from .catalogs import (
     BASE_LOCATION_IDS,
     CLEANUP_LOCATION_IDS,
@@ -13,18 +15,17 @@ from .catalogs import (
     LOCATION_IDS,
     OS_ITEM_NAME,
     OS_UPGRADES,
-    PUZZLE_REQUIREMENTS,
-    SAFE_REQUIREMENTS,
     SATELLITE_GATE_CUBES,
     SATELLITE_LOCATION_IDS,
     TRAP_ITEM_IDS,
     TRINKET_ITEM_IDS,
     UPGRADES_BY_ID,
     UPGRADE_ITEM_COUNTS,
-    UPGRADE_LOCATION_IDS,
     UPGRADE_LOCATION_RULES,
-    WORLD_LOCATIONS,
     cleanup_location_name,
+    PUZZLE_POWER_REQUIREMENTS,
+    SAFE_POWER_REQUIREMENTS,
+    WORLD_POWER_REQUIREMENTS,
 )
 from .logic import (
     DISCS_PER_PUZZLE,
@@ -34,10 +35,12 @@ from .logic import (
     TOWER_LOGIC_TARGET,
     MEGA_UNLOCK_PERCENT,
     MEGA_UPGRADE_IDS,
-    get_exploration_requirements,
-    get_tower_requirements,
+    calculate_upgrade_power,
+    PowerProgression,
+    get_maximum_tower_cubes,
 )
 from .options import Goal, ScrapScrapOptions, UpgradeMode
+
 
 
 class ScrapScrapItem(Item):
@@ -154,22 +157,26 @@ class ScrapScrapWorld(World):
     def set_rules(self):
         # Bind each loop's values as default arguments. Without these defaults,
         # each lambda would accidentally use the final iteration's requirements.
+        # Upgrade purchase locations.
         for location_name, requirement in UPGRADE_LOCATION_RULES.items():
-            item_name, level, required_os, upgrade_id = requirement
+            _, level, _, upgrade_id = requirement
+
             set_rule(
                 self.get_location(location_name),
-                lambda state, item_name=item_name, level=level,
-                required_os=required_os, upgrade_id=upgrade_id:
-                    self.can_purchase_upgrade(state, item_name, level, required_os, upgrade_id),
+                lambda state, level=level, upgrade_id=upgrade_id:
+                    self.can_purchase_upgrade(
+                        state, level, upgrade_id
+                    ),
             )
 
-        for location in WORLD_LOCATIONS:
-            requirements = get_exploration_requirements(location)
+        # Puzzle robots, Trinkets and safes.
+        for location_name, required_power in WORLD_POWER_REQUIREMENTS.items():
             set_rule(
-                self.get_location(location["name"]),
-                lambda state, requirements=requirements:
-                    self.has_exploration_requirements(state, requirements),
+                self.get_location(location_name),
+                lambda state, required_power=required_power:
+                    self.get_upgrade_power(state) >= required_power,
             )
+
 
         for mark in self.get_cleanup_marks():
             # Round up: a milestone is reachable only after its entire cube target.
@@ -190,10 +197,8 @@ class ScrapScrapWorld(World):
         if needs_satellite:
             set_rule(
                 self.get_location("Final Satellite Scan"),
-                lambda state: self.get_affordable_os_level(state) == 7
-                and all(
-                    state.has(item_name, self.player, count)
-                    for item_name, count in self.get_upgrade_item_counts().items()
+                lambda state: self.can_reach_tower_cubes(
+                    state, TOWER_LOGIC_TARGET
                 ),
             )
 
@@ -202,39 +207,6 @@ class ScrapScrapWorld(World):
             and self.has_required_trinkets(state)
         )
 
-    def has_upgrade_permission(self, state, item_name, level, upgrade_id):
-        if upgrade_id is not None and not self.uses_individual_upgrade_permissions():
-            return True
-        return state.has(item_name, self.player, level)
-
-    def has_upgrade_prerequisites(self, state, upgrade_id):
-        if upgrade_id is None:
-            return True
-
-        upgrade = UPGRADES_BY_ID[upgrade_id]
-        requirements = upgrade["requires"]
-        mode = upgrade["requirement_mode"]
-
-        if mode == "none":
-            return True
-
-        def can_purchase(required_id):
-            required_upgrade = UPGRADES_BY_ID[required_id]
-            location_name = f"{required_upgrade['name']} Level 1"
-
-            if location_name not in UPGRADE_LOCATION_IDS:
-                return False
-
-            return self.get_location(location_name).can_reach(state)
-
-        # Unknown prerequisite semantics are treated conservatively as "all"
-        # until the native game behaviour is verified during Alpha testing.
-        if mode in ("all", "unverified"):
-            return all(can_purchase(required_id) for required_id in requirements)
-        if mode == "any":
-            return any(can_purchase(required_id) for required_id in requirements)
-
-        raise ValueError(f"Unverified prerequisite mode: {upgrade_id}")
 
     def get_os_capped_permission_level(self, state, upgrade_id, os_level=None):
         upgrade = UPGRADES_BY_ID[upgrade_id]
@@ -248,110 +220,230 @@ class ScrapScrapWorld(World):
         item_name = f"Progressive {upgrade['name']}"
         return min(state.count(item_name, self.player), os_cap)
 
-    def has_exploration_requirements(self, state, requirements, os_level=None):
-        if os_level is None:
-            os_level = self.get_affordable_os_level(state)
-
-        # Assume upgrades permitted by items and the current OS can be purchased.
-        # Actual travel and scrap economy still need playtesting.
-        return all(
-            self.get_os_capped_permission_level(state, upgrade_id, os_level) >= required_level
-            for upgrade_id, required_level in requirements.items()
-        )
 
     def get_affordable_os_level(self, state):
-        maximum_os = min(7, 1 + state.count(OS_ITEM_NAME, self.player))
-
-        os_level = 1
-        ram_spent = 0
-
-        # Advance one OS level at a time. Compute reachable puzzles using the
-        # current OS cap, not the future cap; otherwise RAM could unlock itself.
-        while os_level < maximum_os:
-            reachable_puzzles = sum(
-                self.has_exploration_requirements(state, requirements, os_level)
-                for requirements in PUZZLE_REQUIREMENTS
-            )
-            available_ram = reachable_puzzles * RAM_PER_PUZZLE
-            next_cost = OS_RAM_COSTS[os_level - 1]
-
-            if available_ram < ram_spent + next_cost:
-                break
-
-            ram_spent += next_cost
-            os_level += 1
-
-        return os_level
-
-    def get_available_discs(self, state, os_level):
-        reachable_puzzles = sum(
-            self.has_exploration_requirements(state, requirements, os_level)
-            for requirements in PUZZLE_REQUIREMENTS
-        )
-        reachable_safes = sum(
-            self.has_exploration_requirements(state, requirements, os_level)
-            for requirements in SAFE_REQUIREMENTS
-        )
-
-        return reachable_puzzles * DISCS_PER_PUZZLE + reachable_safes * DISCS_PER_SAFE
-
-    def has_required_discs(self, state, upgrade_id, level, os_level):
-        required_discs = DISC_REQUIREMENTS.get((upgrade_id, level), 0)
-        return required_discs == 0 or self.get_available_discs(state, os_level) >= required_discs
+        return self.get_power_progression(state).os_level
     
-    def has_mega_unlock(self, state):
-        # Exclude OS and Mega upgrades from the regular upgrade count.
-        normal_locations = [
-            name
-            for name, (_, _, _, upgrade_id) in UPGRADE_LOCATION_RULES.items()
-            if upgrade_id is not None and upgrade_id not in MEGA_UPGRADE_IDS
-        ]
+    
+    def has_prerequisite_levels(self, upgrade_id, levels):
+        upgrade = UPGRADES_BY_ID[upgrade_id]
+        requirements = upgrade["requires"]
+        mode = upgrade["requirement_mode"]
 
-        # Round up to the required number of purchased levels.
-        required_levels = (
-            len(normal_locations) * MEGA_UNLOCK_PERCENT + 99
+        if mode == "none":
+            return True
+
+        if mode in ("all", "unverified"):
+            return all(
+                levels[required_id] >= 1
+                for required_id in requirements
+            )
+
+        if mode == "any":
+            return any(
+                levels[required_id] >= 1
+                for required_id in requirements
+            )
+
+        raise ValueError(f"Unverified prerequisite mode: {upgrade_id}")
+    
+    def get_purchasable_upgrade_levels(self, state, os_level, available_discs):
+        # Calculate the maximum level permitted by the player's
+        # inventory and supplied OS level.
+        caps = {
+            upgrade_id: min(
+                upgrade["purchasable_max"],
+                self.get_os_capped_permission_level(
+                    state, upgrade_id, os_level
+                )
+            )
+            for upgrade_id, upgrade in UPGRADES_BY_ID.items()
+        }
+
+        # Begin with no upgrades purchased.
+        levels = dict.fromkeys(caps, 0)
+
+        # Calculate the native Mega unlock requirement.
+        normal_total = sum(
+            upgrade["purchasable_max"]
+            for upgrade_id, upgrade in UPGRADES_BY_ID.items()
+            if upgrade_id not in MEGA_UPGRADE_IDS
+        )
+
+        mega_required = (
+            normal_total * MEGA_UNLOCK_PERCENT + 99
         ) // 100
 
-        # Count purchases that are logically accessible.
-        reachable_levels = sum(
-            self.get_location(name).can_reach(state)
-            for name in normal_locations
+        # Repeat until no additional purchases become possible.
+        while True:
+            changed = False
+
+            for upgrade_id, cap in caps.items():
+                current = levels[upgrade_id]
+
+                if current >= cap:
+                    continue
+
+                # Mega upgrades require 95% of normal levels.
+                if upgrade_id in MEGA_UPGRADE_IDS:
+                    normal_owned = sum(
+                        level
+                        for normal_id, level in levels.items()
+                        if normal_id not in MEGA_UPGRADE_IDS
+                    )
+
+                    if normal_owned < mega_required:
+                        continue
+
+                # All required abilities must be purchasable first.
+                if not self.has_prerequisite_levels(upgrade_id, levels):
+                    continue
+
+                # Purchase consecutive levels while meeting Disc requirements.
+                while current < cap:
+                    next_level = current + 1
+
+                    required_discs = DISC_REQUIREMENTS.get(
+                        (upgrade_id, next_level), 0
+                    )
+
+                    if required_discs > available_discs:
+                        break
+
+                    current = next_level
+
+                if current > levels[upgrade_id]:
+                    levels[upgrade_id] = current
+                    changed = True
+
+            if not changed:
+                return levels
+    
+    
+    def get_power_progression(self, state):
+        # Only OS permissions affect the OS Only mode.
+        item_names = (
+            UPGRADE_ITEM_COUNTS
+            if self.uses_individual_upgrade_permissions()
+            else (OS_ITEM_NAME,)
         )
 
-        return reachable_levels >= required_levels
+        # Identify this inventory using the mode and received item counts.
+        key = (
+            self.options.upgrade_mode.value,
+            tuple(
+                state.count(name, self.player)
+                for name in item_names
+            ),
+        )
 
-    def can_purchase_upgrade(self, state, item_name, level, required_os, upgrade_id):
-        affordable_os = self.get_affordable_os_level(state)
+        # Each world instance has its own cache.
+        cache = getattr(self, "_power_cache", None)
 
-        # OS items count purchases beyond the starting OS level of 1.
-        if upgrade_id is None:
-            return affordable_os >= level + 1
+        if cache is None:
+            cache = OrderedDict()
+            self._power_cache = cache
 
-        return (
-            self.has_upgrade_permission(state, item_name, level, upgrade_id)
-            and affordable_os >= required_os
-            and self.has_upgrade_prerequisites(state, upgrade_id)
-            and self.has_required_discs(state, upgrade_id, level, affordable_os)
-            and (
-                upgrade_id not in MEGA_UPGRADE_IDS
-                or self.has_mega_unlock(state)
+        # Reuse a previously calculated inventory.
+        if key in cache:
+            cache.move_to_end(key)
+            return cache[key]
+
+        result = self._calculate_power_progression(state)
+        cache[key] = result
+
+        # Prevent the cache from growing indefinitely.
+        if len(cache) > 256:
+            cache.popitem(last=False)
+
+        return result    
+    
+    
+    def _calculate_power_progression(self, state):
+        # Received OS permissions determine the maximum possible OS.
+        maximum_os = min(
+            7, 1 + state.count(OS_ITEM_NAME, self.player)
+        )
+
+        # Start from the native starting OS and no earned Discs.
+        os_level = 1
+        available_discs = 0
+
+        while True:
+            # Find purchases possible with the current resources.
+            levels = self.get_purchasable_upgrade_levels(
+                state,
+                os_level,
+                available_discs
             )
-        )
+
+            power = calculate_upgrade_power(levels)
+
+            # Discover resource-producing locations.
+            reachable_puzzles = sum(
+                power >= required
+                for required in PUZZLE_POWER_REQUIREMENTS
+            )
+
+            reachable_safes = sum(
+                power >= required
+                for required in SAFE_POWER_REQUIREMENTS
+            )
+
+            # Total obtainable resources, rather than unspent balances.
+            total_ram = reachable_puzzles * RAM_PER_PUZZLE
+
+            total_discs = (
+                reachable_puzzles * DISCS_PER_PUZZLE
+                + reachable_safes * DISCS_PER_SAFE
+            )
+
+            next_os = os_level
+
+            # Consider purchasing the next OS level.
+            if os_level < maximum_os:
+                required_ram = sum(OS_RAM_COSTS[:os_level])
+
+                if total_ram >= required_ram:
+                    next_os += 1
+
+            # Stop once no additional resources or OS levels are unlocked.
+            if (
+                next_os == os_level
+                and total_discs == available_discs
+            ):
+                return PowerProgression(
+                    os_level=os_level,
+                    levels=levels,
+                    power=power,
+                    reachable_puzzles=reachable_puzzles,
+                    reachable_safes=reachable_safes,
+                    total_ram=total_ram,
+                    total_discs=total_discs,
+                )
+
+            # Use newly discovered resources for the next pass.
+            os_level = next_os
+            available_discs = total_discs
+    
+    def get_upgrade_power(self, state):
+        return self.get_power_progression(state).power
+
+    def can_purchase_upgrade(self, state, level, upgrade_id):
+        progression = self.get_power_progression(state)
+
+        # OS upgrades count purchases beyond the starting OS 1.
+        if upgrade_id is None:
+            return progression.os_level >= level + 1
+
+        # Regular and Mega purchases use the calculated affordable levels.
+        return progression.levels[upgrade_id] >= level
 
     def can_reach_tower_cubes(self, state, cubes):
-        requirements = get_tower_requirements(cubes)
-        if requirements is not None:
-            return self.has_exploration_requirements(state, requirements)
+        power = self.get_upgrade_power(state)
+        maximum_cubes = get_maximum_tower_cubes(power)
 
-        # Provisional late-game logic: assume maximum OS and all applicable
-        # permissions before expecting the player to clean the rest of the world.
-        return (
-            self.get_affordable_os_level(state) >= 7
-            and all(
-                state.has(item_name, self.player, count)
-                for item_name, count in self.get_upgrade_item_counts().items()
-            )
-        )
+        return maximum_cubes >= cubes
 
     def get_required_trinket_count(self):
         return 0 if self.options.goal.value == Goal.option_satellite else self.options.trinket_count.value

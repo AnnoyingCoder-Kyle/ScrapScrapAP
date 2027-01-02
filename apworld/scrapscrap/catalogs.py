@@ -11,7 +11,7 @@ from .logic import (
     MEGA_UPGRADE_IDS,
     UPGRADE_POWER_POINTS,
     calculate_upgrade_power,
-    get_exploration_requirements,
+    get_location_power_requirement
 )
 
 
@@ -52,6 +52,19 @@ if missing_power_ids or unexpected_power_ids:
         f"Unexpected: {unexpected_power_ids}"
     )
     
+# Maximum power available without purchasing Mega upgrades.
+MAX_NORMAL_UPGRADE_POWER = calculate_upgrade_power({
+    upgrade_id: upgrade["purchasable_max"]
+    for upgrade_id, upgrade in UPGRADES_BY_ID.items()
+    if upgrade_id not in MEGA_UPGRADE_IDS
+})
+
+# Maximum power including all Mega upgrades.
+MAX_UPGRADE_POWER = calculate_upgrade_power({
+    upgrade_id: upgrade["purchasable_max"]
+    for upgrade_id, upgrade in UPGRADES_BY_ID.items()
+})
+    
 TRINKET_ITEM_IDS = {trinket["item_name"]: trinket["item_id"] for trinket in TRINKETS}
 WORLD_LOCATION_IDS = {
     location["name"]: location["location_id"] for location in WORLD_LOCATIONS
@@ -64,17 +77,25 @@ if len(TRINKET_ITEM_IDS) != len(TRINKETS):
 if len(WORLD_LOCATION_IDS) != len(WORLD_LOCATIONS):
     raise ValueError("Duplicate world location names")
 
-# These requirements also determine the RAM and discs available to the player.
-PUZZLE_REQUIREMENTS = [
-    get_exploration_requirements(location)
+
+# Calculate each location's required power once at startup.
+WORLD_POWER_REQUIREMENTS = {
+    location["name"]: get_location_power_requirement(location)
+    for location in WORLD_LOCATIONS
+}
+
+# Resource-producing locations used by the progression calculator.
+PUZZLE_POWER_REQUIREMENTS = tuple(
+    WORLD_POWER_REQUIREMENTS[location["name"]]
     for location in WORLD_LOCATIONS
     if location["type"] == "puzzle"
-]
-SAFE_REQUIREMENTS = [
-    get_exploration_requirements(location)
+)
+
+SAFE_POWER_REQUIREMENTS = tuple(
+    WORLD_POWER_REQUIREMENTS[location["name"]]
     for location in WORLD_LOCATIONS
     if location["type"] == "safe"
-]
+)
 
 OS_UPGRADES = 6
 OS_ITEM_NAME = "Progressive OS Upgrade"
