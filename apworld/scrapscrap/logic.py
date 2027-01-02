@@ -55,9 +55,8 @@ LOCATION_OVERRIDES = {
     "272c55eaff7c494aa38dff627a32c520":{"battery": 0, "damage": 0},
 }
 
-# Used in generation logic only. The client computes cleanup from the game's
-# actual LevelCleanup data instead of this estimate.
-TOWER_LOGIC_TARGET = 26000
+# Reference cleanup target measured in Standard mode.
+TOWER_LOGIC_TARGET = 25682
 
 TOWER_REQUIREMENTS = (
     (80, {}),
